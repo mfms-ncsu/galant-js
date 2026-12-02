@@ -88,7 +88,7 @@ export default function GskExplorer() {
         // if there are no nodes, report that the graph is empty and give up
         if( currentNodeId === undefined || currentNodeId === null ) {
             if ( graph.nodes.size > 0 ) {
-                [localNodeId] = graph.nodes.keys();
+                localNodeId = [...graph.nodes.keys()][0]
             }
             else {
                 setCurrentNodeId(null);
