@@ -61,7 +61,7 @@ export default function GskExplorer() {
 
             if (index === -1) {
                 SpeechInterface.speakText(
-                    "The previously crossed edge is no longer available."
+                    "The previous edge is no longer available."
                 );
             }
             } else {
@@ -79,43 +79,45 @@ export default function GskExplorer() {
             lastAnnouncement.current = null;
         }
 
-        const currentNode = graph.nodes.get(currentNodeId);
+        console.log("graph is", graph)
+        console.log(`graph has ${graph.nodes.size} nodes`)
 
-        // Choose a fallback only when the shared cursor is unavailable.
-        if (!currentNode && graph.nodes.length > 0) {
-            setCurrentNodeId(graph.nodes[0].id);
-            return;
+        let localNodeId = currentNodeId;
+
+        // if currentNodeId has not been defined, use the first node of the graph
+        // if there are no nodes, report that the graph is empty and give up
+        if( currentNodeId === undefined || currentNodeId === null ) {
+            if ( graph.nodes.size > 0 ) {
+                [localNodeId] = graph.nodes.keys();
+            }
+            else {
+                setCurrentNodeId(null);
+                SpeechInterface.speakText("The graph is empty");
+                return
+            }
         }
+        console.log(`localNodeId = ${localNodeId}`)
+        const currentNode = graph.nodes.get(localNodeId);
+        console.log("current node =", currentNode)
 
-        let description = "No nodes available.";
-
+        let description = null;
         if (currentNode) {
             const parts = [`Node ${currentNode.id}`];
 
-            for (const attribute of ["label", "weight", "color", "shape"]) {
-                const value = currentNode.attributes.get(attribute);
+            for (const attribute of currentNode.attributes) {
+                const value = attribute[1];
 
                 if (
                     value !== undefined &&
                     value !== null &&
+                    value !== false &&
                     value !== "" &&
-                    !currentNode.attributes.get(`${attribute}Hidden`)
+                    ! currentNode.attributes.get(`${attribute}Hidden`)
                 ) {
                     parts.push(`${attribute} ${value}`);
                 }
             }
-
-            parts.push(
-                currentNode.attributes.get("marked") ? "marked" : "not marked"
-            );
-            parts.push(
-            currentNode.attributes.get("highlighted")
-                ? "highlighted"
-                : "not highlighted"
-            );
-
             description = `${parts.join(", ")}.`;
-
         } else if (currentNodeId !== null) {
             setCurrentNodeId(null);
         }
@@ -125,6 +127,7 @@ export default function GskExplorer() {
             lastAnnouncement.current = description;
             SpeechInterface.speakText(description);
         }
+        setCurrentNodeId(localNodeId)
     }, [gskMode, graph, currentNodeId, setCurrentNodeId, speechEnabled, navigationReset]);
 
 
@@ -184,6 +187,7 @@ export default function GskExplorer() {
         event.preventDefault();
 
         const node = graph.nodes.get(currentNodeId);
+        console.log(`stepping back, currentNode = ${currentNodeId}`)
 
         if (!node) {
             SpeechInterface.cancelSpeech();

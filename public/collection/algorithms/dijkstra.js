@@ -53,16 +53,6 @@ function averageWeight() {
     return count > 0 ? totalWeight / count : 1;
 }
 
-// @todo something like this should probably be incorporated into Thread.js,
-//  maybe with a shorter name
-let instructionsGiven = false
-function instructExplorer() {
-    if ( instructionsGiven ) return
-    speak("Shift-G to explore path back to start," +
-    " nodes on path are highlighted")
-    if ( speechOn() ) instructionsGiven = true
-}
-
 description("Dijkstra’s algorithm finds the shortest path from a start node to every other node in the network.\n" +
 "Each iteration visits a node that has the shortest known path from the start and considers its unvisited neighbors.\n" +
 "If an edge to a neighbor yields a shorter path from the start, the length of the known path to the neighbor is updated - the edge is relaxed.\n" +
@@ -102,7 +92,6 @@ while ( PQsize() > 0 ) {
     const current_node = removeMin()
     step(() => {
         announce(`node ${current_node} is closest to the start, distance is ${weight(current_node)}`)
-        instructExplorer()
     })
     inTree[current_node] = true
     print(current_node)
