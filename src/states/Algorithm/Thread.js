@@ -1225,7 +1225,6 @@ export {
     display,
     speak,
     announce,
-    // speechOn,
     print,
     setDirected,
     

@@ -1,3 +1,17 @@
+/**
+ * Exploration mode handles keyboard shortcuts for the following actions,
+ * starting at gskCurrentNodeId, which is one of the following
+ *  - null if there is no graph loaded
+ *  - the first node to be created if no algorithm has changed node attributes
+ *  - the last node whose attribute was changed by the algorithm
+ * 
+ * 1. Cycling through incident edges announcing their attributes
+ * 2. Moving to the other endpoint of the current incident edge
+ * 3. Moving back to the previous node, an action that can be repeated back to the starting node
+ * 
+ * All nodes, even hidden ones, are announced when encountered
+ * The announced attributes are governed by the attributesToString() function 
+ */
 import { useEffect, useRef, useState } from "react";
 import { useAtom, useAtomValue } from "jotai";
 import {
@@ -11,11 +25,16 @@ import SpeechInterface from "interfaces/SpeechInterface/SpeechInterface";
 import shortcuts, { matchesShortcut } from "config/keyboardShortcuts";
 
 /**
- * @returns a string starting with the node id and describing its attributes
+ * @returns a string consisting of the prefix,
+ *  followed by a description of each attributes except
+ * - ones that are false or empty strings
+ * - hidden weights or labels
+ * - the fact that weights or labels are hidden
  */
-function nodeAttributeText(node) {
-    const parts = [`Node ${node.id}`];
-    for (const attribute of node.attributes) {
+function attributesToString(prefix, element) {
+    const parts = [prefix];
+    for (const attribute of element.attributes) {
+        const name = attribute[0];
         const value = attribute[1];
         if (
             value !== undefined &&
@@ -23,7 +42,21 @@ function nodeAttributeText(node) {
             value !== false &&
             value !== ""
         ) {
-            parts.push(`${attribute}`);
+            if ( name === "weight"
+                 && element.attributes.get("weightHidden") === true 
+                || name === "label"
+                 && element.attributes.get("labelHidden") === true
+                || name === "weightHidden"
+                || name === "labelHidden"
+            ) {
+                // do nothing if attribute is hidden
+            }
+            else if ( value === true ) {
+                parts.push(name);
+            }
+            else {
+                parts.push(`${attribute}`);
+            }
         }
     }
     return `${parts.join(", ")}.`;
@@ -117,7 +150,7 @@ export default function GskExplorer() {
 
         let description = null;
         if (currentNode) {
-            description = nodeAttributeText(currentNode);
+            description = attributesToString(`Node ${localNodeId}`, currentNode);
         } else if (currentNodeId !== null) {
             setCurrentNodeId(null);
         }
@@ -195,7 +228,7 @@ export default function GskExplorer() {
 
             const connections = getConnections(graph, currentNodeId);
             if (describe && !connections[connectionIndex]) {
-                let toSpeak = nodeAttributeText(node);
+                let toSpeak = attributesToString(`Node ${currentNodeId}`,node);
                 toSpeak += `, ${connections.length} incident edge${connections.length === 1 ? "" : "s"}`;
                 SpeechInterface.cancelSpeech();
                 SpeechInterface.speakText(toSpeak);
@@ -261,28 +294,11 @@ export default function GskExplorer() {
             }
 
             let description =
-                `${direction} node ${neighborId}. ` +
-                `Connection ${index + 1} of ${connections.length}. ` +
-                `Endpoints ${edge.source} and ${edge.target}`;
+                `${direction} node ${neighborId}. `
 
-            for (const attribute of ["label", "weight", "color"]) {
-                const value = edge.attributes.get(attribute);
-
-                if (
-                    value !== undefined &&
-                    value !== null &&
-                    value !== ""
-                ) {
-                    description += `, ${attribute} ${value}`;
-                }
-            }
-
-            description += edge.attributes.get("highlighted")
-                ? ", highlighted"
-                : ", not highlighted";
-
+            const toSpeak = attributesToString(description, edge)
             SpeechInterface.cancelSpeech();
-            SpeechInterface.speakText(`${description}.`);
+            SpeechInterface.speakText(toSpeak);
         }
 
         document.addEventListener("keydown", onKeyDown);

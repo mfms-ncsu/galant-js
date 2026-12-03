@@ -53,10 +53,11 @@ function averageWeight() {
     return count > 0 ? totalWeight / count : 1;
 }
 
-description("Dijkstra’s algorithm finds the shortest path from a start node to every other node in the network.\n" +
-"Each iteration visits a node that has the shortest known path from the start and considers its unvisited neighbors.\n" +
-"If an edge to a neighbor yields a shorter path from the start, the length of the known path to the neighbor is updated - the edge is relaxed.\n" +
-"In the beginning all nodes have path length infinity, except for the start, which has path length zero."
+description("Dijkstra’s algorithm finds the shortest path from a start node to every other node in the network."
+ + "\nEach iteration visits a node that has the shortest known path from the start and considers its unvisited neighbors."
+ + "\nIf an edge to a neighbor yields a shorter path from the start, the length of the known path to the neighbor is updated."
+ + "\nIn the beginning all nodes have path length infinity, except for the start, which has path length zero."
+ + "\nIn exploration mode, the shortest path can be traced back to the start using the predecessor attributes."
 )
 
 step(() => {
@@ -75,13 +76,14 @@ step(() => {
             setWeight(edge, weight)
         }
     }
-
+    hideAllNodeWeights()    
     for ( const node of getNodes() ) {
         nodePQ[node] = Infinity
         setWeight(node, Infinity)
     }
 })
 
+// @todo get rid of the next line when we are able to speak prompts
 speak("In the next step, type name of a start node.")
 let start_node = promptNode("Enter starting node:", " is not a valid node");
 setWeight(start_node, 0)
@@ -101,7 +103,7 @@ while ( PQsize() > 0 ) {
         if ( predecessorEdge[current_node] ) {
             color(predecessorEdge[current_node], "blue")
             highlight(predecessorEdge[current_node])
-            display(`node ${current_node} added
+            announce(`node ${current_node} added
                      with predecessor ${other(current_node, predecessorEdge[current_node])}`)
         }
     })
@@ -110,30 +112,34 @@ while ( PQsize() > 0 ) {
     for ( const edge of outgoing(current_node) ) {
         const next_node = other(current_node, edge)
         if ( inTree[next_node ] ) continue
-        showWeight(next_node)
         const next_dist = current_dist + weight(edge)
-        print(next_node + " " + next_dist)
-        color(edge, "violet")
+        step(() => {
+            showWeight(next_node)
+            color(edge, "violet")
+            speak(`considering edge to node ${next_node}`)
+        })
         if ( next_dist < weight(next_node) ) {
             step(() => {
                 if ( predecessorEdge[next_node] ) {
                     color(predecessorEdge[next_node], "yellow")
                     color(edge, "green")
                     setEdgeWidth(edge, 4)
-                    announce(`relax ${edge} updated distance of ${next_node} to ${next_dist}`)
+                    announce(`use edge ${edge} to distance for ${next_node} to ${next_dist}`)
                 }
                 else {
                     announce(`encountered ${next_node} for the first time, distance is ${next_dist}`)
                     color(edge, "red")
                 }
                 predecessorEdge[next_node] = edge
+                setAttribute(next_node, "predecessor", current_node)
                 setWeight(next_node, next_dist)
                 nodePQ[next_node] = next_dist
             })
         }
         else {
+            speak(`edge does not yield a shorter path to node ${next_node}`)
             uncolor(edge)
         }
     }
 }
-display("Algorithm finished: all reachable nodes have been visited")
+announce("Algorithm finished: all reachable nodes have been visited")
