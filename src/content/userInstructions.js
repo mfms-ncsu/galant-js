@@ -32,8 +32,8 @@ export const helpSections = [
         id: "explore",
         title: "Explore with the keyboard",
         paragraphs: [
-            "Press Shift+G to switch GSK graph exploration on or off. The mode change is spoken even when ordinary speech is off.",
-            "In GSK mode, Up and Down select a connection. Right follows it and Left returns to the previous node. With speech on, Space describes the current node. Escape stops narration.",
+            "Press Shift+G to switch graph exploration mode on or off. The mode change is spoken even when ordinary speech is off.",
+            "In exploration mode, use up and down arrows select a connection. A right arrow follows the connection to its other endpoint and a left arrow returns you to the previous node. Use the space key to repeat the description of the current node. Escape stops narration.",
             "Starting an algorithm returns you to default mode. In default mode, Up and Down adjust speech speed.",
         ],
     },

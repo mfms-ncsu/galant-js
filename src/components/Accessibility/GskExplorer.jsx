@@ -18,12 +18,12 @@ function nodeAttributeText(node) {
     for (const attribute of node.attributes) {
         const value = attribute[1];
         if (
-                value !== undefined &&
-                value !== null &&
-                value !== false &&
-                value !== ""
-            ) {
-                parts.push(`${attribute}`);
+            value !== undefined &&
+            value !== null &&
+            value !== false &&
+            value !== ""
+        ) {
+            parts.push(`${attribute}`);
         }
     }
     return `${parts.join(", ")}.`;
@@ -79,10 +79,10 @@ export default function GskExplorer() {
                     "The previous edge is no longer available."
                 );
             }
-            } else {
-                setConnectionIndex(-1);
-            }
-        }, [currentNodeId, graph, gskMode]);
+        } else {
+            setConnectionIndex(-1);
+        }
+    }, [currentNodeId, graph, gskMode]);
 
     useEffect(() => {
         if (!gskMode) {
@@ -101,8 +101,8 @@ export default function GskExplorer() {
 
         // if currentNodeId has not been defined, use the first node of the graph
         // if there are no nodes, report that the graph is empty and give up
-        if( currentNodeId === undefined || currentNodeId === null ) {
-            if ( graph.nodes.size > 0 ) {
+        if (currentNodeId === undefined || currentNodeId === null) {
+            if (graph.nodes.size > 0) {
                 localNodeId = [...graph.nodes.keys()][0]
             }
             else {
@@ -132,165 +132,165 @@ export default function GskExplorer() {
 
 
     useEffect(() => {
-    function onKeyDown(event) {
-        if (!gskMode) return;
-        if (matchesShortcut(event, shortcuts.gskStopSpeech)) {
-            event.preventDefault();
-            SpeechInterface.cancelSpeech();
-            return;
-        }
-
-        if (matchesShortcut(event, shortcuts.gskGoBack)) {
-            event.preventDefault();
-            SpeechInterface.cancelSpeech();
-
-            let skipped = false;
-            while (navigationHistory.current.length > 0) {
-                const entry = navigationHistory.current.pop();
-                const previousNode = graph.nodes.get(entry.nodeId);
-                if (
-                    ! previousNode
-                ) {
-                    skipped = true;
-                    continue;
-                }
-
-                if (skipped) {
-                    SpeechInterface.speakText(
-                    "Unavailable nodes were skipped."
-                    );
-                }
-
-                pendingReturn.current = entry;
-                lastAnnouncement.current = null;
-                setConnectionIndex(-1);
-                setCurrentNodeId(entry.nodeId);
+        function onKeyDown(event) {
+            if (!gskMode) return;
+            if (matchesShortcut(event, shortcuts.gskStopSpeech)) {
+                event.preventDefault();
+                SpeechInterface.cancelSpeech();
                 return;
             }
 
-        SpeechInterface.speakText(
-            skipped
-                ? "Previous nodes are no longer available."
-                : "No previous node."
-            );
-            return;
-        }
-
-        const next = matchesShortcut(event, shortcuts.gskNextConnection);
-        const previous = matchesShortcut(event, shortcuts.gskPreviousConnection);
-        const move = matchesShortcut(event, shortcuts.gskMoveToNeighbor);
-        const describe = matchesShortcut(event, shortcuts.gskDescribeNode);
-
-        if (!next && !previous && !move && !describe) return;
-        event.preventDefault();
-
-        const node = graph.nodes.get(currentNodeId);
-        console.log(`stepping back, currentNode = ${currentNodeId}`)
-
-        if (!node) {
-            SpeechInterface.cancelSpeech();
-            SpeechInterface.speakText("No current node available.");
-            return;
-        }
-
-        const connections = getConnections(graph, currentNodeId);
-        if ( describe && ! connections[connectionIndex] ) {
-            let toSpeak = nodeAttributeText(node);
-            toSpeak += `, ${connections.length} incident edge${connections.length === 1 ? "" : "s"}`;
-            SpeechInterface.cancelSpeech();
-            SpeechInterface.speakText(toSpeak);
-            return;
-        }
-
-        if ( ! connections.length ) {
-            SpeechInterface.cancelSpeech();
-            SpeechInterface.speakText("No incident edges.");
-            return;
-        }
-
-        if (move) {
-           const selectedEdge = connections[connectionIndex];
-
-            if (!selectedEdge) {
+            if (matchesShortcut(event, shortcuts.gskGoBack)) {
+                event.preventDefault();
                 SpeechInterface.cancelSpeech();
+
+                let skipped = false;
+                while (navigationHistory.current.length > 0) {
+                    const entry = navigationHistory.current.pop();
+                    const previousNode = graph.nodes.get(entry.nodeId);
+                    if (
+                        !previousNode
+                    ) {
+                        skipped = true;
+                        continue;
+                    }
+
+                    if (skipped) {
+                        SpeechInterface.speakText(
+                            "Unavailable nodes were skipped."
+                        );
+                    }
+
+                    pendingReturn.current = entry;
+                    lastAnnouncement.current = null;
+                    setConnectionIndex(-1);
+                    setCurrentNodeId(entry.nodeId);
+                    return;
+                }
+
                 SpeechInterface.speakText(
-                "Choose a connection with Up or Down before moving."
+                    skipped
+                        ? "Previous nodes are no longer available."
+                        : "No previous node."
                 );
                 return;
             }
 
-        const neighborId = selectedEdge.source === currentNodeId
-            ? selectedEdge.target
-            : selectedEdge.source;
+            const next = matchesShortcut(event, shortcuts.gskNextConnection);
+            const previous = matchesShortcut(event, shortcuts.gskPreviousConnection);
+            const move = matchesShortcut(event, shortcuts.gskMoveToNeighbor);
+            const describe = matchesShortcut(event, shortcuts.gskDescribeNode);
 
-        navigationHistory.current.push({
-            nodeId: currentNodeId,
-            edgeSource: selectedEdge.source,
-            edgeTarget: selectedEdge.target
-        });
-        SpeechInterface.cancelSpeech();
-        setConnectionIndex(-1);
-        setCurrentNodeId(neighborId);
-        return;
-    }
+            if (!next && !previous && !move && !describe) return;
+            event.preventDefault();
 
-    const index = describe
-        ? connectionIndex
-        : connectionIndex < 0
-            ? (next ? 0 : connections.length - 1)
-            : (connectionIndex + (next ? 1 : -1) + connections.length)
-                % connections.length;
+            const node = graph.nodes.get(currentNodeId);
+            console.log(`stepping back, currentNode = ${currentNodeId}`)
 
-        if ( ! describe ) {
-            setConnectionIndex(index);
-        }
-
-    const edge = connections[index];
-    const neighborId = edge.source === currentNodeId
-        ? edge.target
-        : edge.source;
-
-    let direction = "Edge to";
-
-    if (edge.source === edge.target) {
-        direction = "Self-loop at";
-    } else if (graph.isDirected) {
-        direction = edge.source === currentNodeId
-            ? "Outgoing edge to"
-            : "Incoming edge from";
-    }
-
-    let description =
-            `${direction} node ${neighborId}. ` +
-            `Connection ${index + 1} of ${connections.length}. ` +
-            `Endpoints ${edge.source} and ${edge.target}`;
-
-        for (const attribute of ["label", "weight", "color"]) {
-            const value = edge.attributes.get(attribute);
-
-            if (
-                value !== undefined &&
-                value !== null &&
-                value !== ""
-            ) {
-                description += `, ${attribute} ${value}`;
+            if (!node) {
+                SpeechInterface.cancelSpeech();
+                SpeechInterface.speakText("No current node available.");
+                return;
             }
+
+            const connections = getConnections(graph, currentNodeId);
+            if (describe && !connections[connectionIndex]) {
+                let toSpeak = nodeAttributeText(node);
+                toSpeak += `, ${connections.length} incident edge${connections.length === 1 ? "" : "s"}`;
+                SpeechInterface.cancelSpeech();
+                SpeechInterface.speakText(toSpeak);
+                return;
+            }
+
+            if (!connections.length) {
+                SpeechInterface.cancelSpeech();
+                SpeechInterface.speakText("No incident edges.");
+                return;
+            }
+
+            if (move) {
+                const selectedEdge = connections[connectionIndex];
+
+                if (!selectedEdge) {
+                    SpeechInterface.cancelSpeech();
+                    SpeechInterface.speakText(
+                        "Choose a connection with Up or Down before moving."
+                    );
+                    return;
+                }
+
+                const neighborId = selectedEdge.source === currentNodeId
+                    ? selectedEdge.target
+                    : selectedEdge.source;
+
+                navigationHistory.current.push({
+                    nodeId: currentNodeId,
+                    edgeSource: selectedEdge.source,
+                    edgeTarget: selectedEdge.target
+                });
+                SpeechInterface.cancelSpeech();
+                setConnectionIndex(-1);
+                setCurrentNodeId(neighborId);
+                return;
+            }
+
+            const index = describe
+                ? connectionIndex
+                : connectionIndex < 0
+                    ? (next ? 0 : connections.length - 1)
+                    : (connectionIndex + (next ? 1 : -1) + connections.length)
+                    % connections.length;
+
+            if (!describe) {
+                setConnectionIndex(index);
+            }
+
+            const edge = connections[index];
+            const neighborId = edge.source === currentNodeId
+                ? edge.target
+                : edge.source;
+
+            let direction = "Edge to";
+
+            if (edge.source === edge.target) {
+                direction = "Self-loop at";
+            } else if (graph.isDirected) {
+                direction = edge.source === currentNodeId
+                    ? "Outgoing edge to"
+                    : "Incoming edge from";
+            }
+
+            let description =
+                `${direction} node ${neighborId}. ` +
+                `Connection ${index + 1} of ${connections.length}. ` +
+                `Endpoints ${edge.source} and ${edge.target}`;
+
+            for (const attribute of ["label", "weight", "color"]) {
+                const value = edge.attributes.get(attribute);
+
+                if (
+                    value !== undefined &&
+                    value !== null &&
+                    value !== ""
+                ) {
+                    description += `, ${attribute} ${value}`;
+                }
+            }
+
+            description += edge.attributes.get("highlighted")
+                ? ", highlighted"
+                : ", not highlighted";
+
+            SpeechInterface.cancelSpeech();
+            SpeechInterface.speakText(`${description}.`);
         }
 
-        description += edge.attributes.get("highlighted")
-            ? ", highlighted"
-            : ", not highlighted";
+        document.addEventListener("keydown", onKeyDown);
 
-        SpeechInterface.cancelSpeech();
-        SpeechInterface.speakText(`${description}.`);
-    }
+        return () => {
+            document.removeEventListener("keydown", onKeyDown);
+        };
+    }, [gskMode, graph, currentNodeId, connectionIndex, setCurrentNodeId]);
 
-    document.addEventListener("keydown", onKeyDown);
-
-    return () => {
-        document.removeEventListener("keydown", onKeyDown);
-    };
-}, [gskMode, graph, currentNodeId, connectionIndex, setCurrentNodeId]);
-
-return null;
+    return null;
 }
