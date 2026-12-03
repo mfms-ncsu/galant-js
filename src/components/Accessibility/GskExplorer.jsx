@@ -10,6 +10,25 @@ import {
 import SpeechInterface from "interfaces/SpeechInterface/SpeechInterface";
 import shortcuts, { matchesShortcut } from "config/keyboardShortcuts";
 
+/**
+ * @returns a string starting with the node id and describing its attributes
+ */
+function nodeAttributeText(node) {
+    const parts = [`Node ${node.id}`];
+    for (const attribute of node.attributes) {
+        const value = attribute[1];
+        if (
+                value !== undefined &&
+                value !== null &&
+                value !== false &&
+                value !== ""
+            ) {
+                parts.push(`${attribute}`);
+        }
+    }
+    return `${parts.join(", ")}.`;
+}
+
 function getConnections(graph, nodeId) {
     const node = graph.nodes.get(nodeId);
     if (!node) return [];
@@ -19,11 +38,7 @@ function getConnections(graph, nodeId) {
             ? edge.target
             : edge.source;
         const neighbor = graph.nodes.get(neighborId);
-
-        return neighbor &&
-            !edge.attributes.get("hidden") &&
-            !neighbor.attributes.get("hidden") &&
-            !neighbor.attributes.get("dummy");
+        return neighbor;
     });
 }
 export default function GskExplorer() {
@@ -102,22 +117,7 @@ export default function GskExplorer() {
 
         let description = null;
         if (currentNode) {
-            const parts = [`Node ${currentNode.id}`];
-
-            for (const attribute of currentNode.attributes) {
-                const value = attribute[1];
-
-                if (
-                    value !== undefined &&
-                    value !== null &&
-                    value !== false &&
-                    value !== "" &&
-                    ! currentNode.attributes.get(`${attribute}Hidden`)
-                ) {
-                    parts.push(`${attribute} ${value}`);
-                }
-            }
-            description = `${parts.join(", ")}.`;
+            description = nodeAttributeText(currentNode);
         } else if (currentNodeId !== null) {
             setCurrentNodeId(null);
         }
@@ -150,8 +150,6 @@ export default function GskExplorer() {
                 const previousNode = graph.nodes.get(entry.nodeId);
                 if (
                     ! previousNode
-                    // || previousNode.attributes.get("hidden") ||
-                    // previousNode.attributes.get("dummy")
                 ) {
                     skipped = true;
                     continue;
@@ -196,98 +194,73 @@ export default function GskExplorer() {
         }
 
         const connections = getConnections(graph, currentNodeId);
-
-        
-            if (describe && !connections[connectionIndex]) {
-                const parts = [`Node ${node.id}`];
-
-                for (const attribute of ["label", "weight", "color", "shape"]) {
-                    const value = node.attributes.get(attribute);
-
-                    if (
-                        value !== undefined &&
-                        value !== null &&
-                        value !== "" &&
-                        !node.attributes.get(`${attribute}Hidden`)
-                    ) {
-                        parts.push(`${attribute} ${value}`);
-                    }
-                }
-
-                parts.push(node.attributes.get("marked") ? "marked" : "not marked");
-                parts.push(
-                    node.attributes.get("highlighted")
-                    ? "highlighted"
-                    : "not highlighted"
-                );
-                parts.push(
-                    `${connections.length} connection${connections.length === 1 ? "" : "s"}`
-                );
-
-                SpeechInterface.cancelSpeech();
-                SpeechInterface.speakText(`${parts.join(", ")}.`);
-                return;
-            }
-
-        if (!connections.length) {
+        if ( describe && ! connections[connectionIndex] ) {
+            let toSpeak = nodeAttributeText(node);
+            toSpeak += `, ${connections.length} incident edge${connections.length === 1 ? "" : "s"}`;
             SpeechInterface.cancelSpeech();
-            SpeechInterface.speakText("No connections.");
+            SpeechInterface.speakText(toSpeak);
+            return;
+        }
+
+        if ( ! connections.length ) {
+            SpeechInterface.cancelSpeech();
+            SpeechInterface.speakText("No incident edges.");
             return;
         }
 
         if (move) {
-        const selectedEdge = connections[connectionIndex];
+           const selectedEdge = connections[connectionIndex];
 
-        if (!selectedEdge) {
-            SpeechInterface.cancelSpeech();
-            SpeechInterface.speakText(
+            if (!selectedEdge) {
+                SpeechInterface.cancelSpeech();
+                SpeechInterface.speakText(
                 "Choose a connection with Up or Down before moving."
                 );
-            return;
-        }
+                return;
+            }
 
-    const neighborId = selectedEdge.source === currentNodeId
-        ? selectedEdge.target
-        : selectedEdge.source;
+        const neighborId = selectedEdge.source === currentNodeId
+            ? selectedEdge.target
+            : selectedEdge.source;
 
-    navigationHistory.current.push({
-        nodeId: currentNodeId,
-        edgeSource: selectedEdge.source,
-        edgeTarget: selectedEdge.target
-    });
-    SpeechInterface.cancelSpeech();
-    setConnectionIndex(-1);
-    setCurrentNodeId(neighborId);
-    return;
-}
+        navigationHistory.current.push({
+            nodeId: currentNodeId,
+            edgeSource: selectedEdge.source,
+            edgeTarget: selectedEdge.target
+        });
+        SpeechInterface.cancelSpeech();
+        setConnectionIndex(-1);
+        setCurrentNodeId(neighborId);
+        return;
+    }
 
-        const index = describe
-            ? connectionIndex
-            : connectionIndex < 0
-                ? (next ? 0 : connections.length - 1)
-                : (connectionIndex + (next ? 1 : -1) + connections.length)
-                    % connections.length;
+    const index = describe
+        ? connectionIndex
+        : connectionIndex < 0
+            ? (next ? 0 : connections.length - 1)
+            : (connectionIndex + (next ? 1 : -1) + connections.length)
+                % connections.length;
 
-        if (!describe) {
+        if ( ! describe ) {
             setConnectionIndex(index);
         }
 
-        const edge = connections[index];
-        const neighborId = edge.source === currentNodeId
-            ? edge.target
-            : edge.source;
+    const edge = connections[index];
+    const neighborId = edge.source === currentNodeId
+        ? edge.target
+        : edge.source;
 
-        let direction = "Edge to";
+    let direction = "Edge to";
 
-        if (edge.source === edge.target) {
-            direction = "Self-loop at";
-        } else if (graph.isDirected) {
-            direction = edge.source === currentNodeId
-                ? "Outgoing edge to"
-                : "Incoming edge from";
-        }
+    if (edge.source === edge.target) {
+        direction = "Self-loop at";
+    } else if (graph.isDirected) {
+        direction = edge.source === currentNodeId
+            ? "Outgoing edge to"
+            : "Incoming edge from";
+    }
 
-        let description =
+    let description =
             `${direction} node ${neighborId}. ` +
             `Connection ${index + 1} of ${connections.length}. ` +
             `Endpoints ${edge.source} and ${edge.target}`;
@@ -298,8 +271,7 @@ export default function GskExplorer() {
             if (
                 value !== undefined &&
                 value !== null &&
-                value !== "" &&
-                !edge.attributes.get(`${attribute}Hidden`)
+                value !== ""
             ) {
                 description += `, ${attribute} ${value}`;
             }
