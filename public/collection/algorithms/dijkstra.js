@@ -124,7 +124,7 @@ while ( PQsize() > 0 ) {
                     color(predecessorEdge[next_node], "yellow")
                     color(edge, "green")
                     setEdgeWidth(edge, 4)
-                    announce(`use edge ${edge} to distance for ${next_node} to ${next_dist}`)
+                    announce(`Edge from ${source(edge)} to ${target(edge)} updates distance for ${next_node} to ${next_dist}`)
                 }
                 else {
                     announce(`encountered ${next_node} for the first time, distance is ${next_dist}`)

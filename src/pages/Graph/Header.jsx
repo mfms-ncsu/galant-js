@@ -11,15 +11,37 @@ import UserPreferencesPopover from "components/Popovers/UserPreferencesPopover";
 import HelpPopover from "components/Popovers/HelpPopover";
 
 /**
+ * @returns a string to be spoken when an editor window is opened
+ * @param type either "graph" or "algorithm"
+ */
+function editorIntroMessage(type) {
+    let introString = "Welcome to the ";
+    introString += type;
+    introString += " editor.";
+    introString += " Control-Shift-L to load current algorithm."
+    introString += " Control-Shift-E to browse examples."
+    // @todo add instructions about the other options?
+    // probably not, since they're for advanced users
+    return introString;
+}
+
+function unableToOpenMessage(type) {
+    let errorString = "The ";
+    errorString += type;
+    errorString += " editor could not open. Allow popups for Galant and try again."
+    return errorString;
+}
+
+/**
  * Opens the graph editor in a new window.
  * Preferred over a Link to ensure only one instance open at a time. 
  */
 function openGraphEditor() {
     const editor = window.open('/grapheditor', 'Graph Editor', `width=${window.screen.width / 2}, height=${window.screen.height}`);
     if (editor) {
-        SpeechInterface.interruptAndSpeak("Welcome to the Graph editor. Open or edit a graph, then choose Load Graph. Close this window to return to the graph view.");
+        SpeechInterface.interruptAndSpeak(editorIntroMessage("graph"));
     } else {
-        SpeechInterface.interruptAndSpeak("The Graph editor could not open. Allow popups for GALANT and try again.");
+        SpeechInterface.interruptAndSpeak(unableToOpenMessage("graph"));
     }
 }
 
@@ -30,9 +52,9 @@ function openGraphEditor() {
 function openAlgorithmEditor() {
     const editor = window.open('/algorithmeditor', 'Algorithm Editor', `width=${window.screen.width / 2}, height=${window.screen.height}`);
     if (editor) {
-        SpeechInterface.interruptAndSpeak("Welcome to the Algorithm editor. Open or edit an algorithm, then choose Load Algorithm. Close this window to return to the graph view.");
+        SpeechInterface.interruptAndSpeak(editorIntroMessage("algorithm"));
     } else {
-        SpeechInterface.interruptAndSpeak("The Algorithm editor could not open. Allow popups for GALANT and try again.");
+        SpeechInterface.interruptAndSpeak(unableToOpenMessage("algorithm"));
     }
 }
 

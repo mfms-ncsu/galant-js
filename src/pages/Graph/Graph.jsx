@@ -82,7 +82,8 @@ export default function Graph() {
                 AlgorithmInterface.revert();
                 store.set(promptQueueAtom, []);
                 startAlgorithm(data.name, data.payload);
-                SpeechInterface.interruptAndSpeak("Algorithm loaded. " + data.name);
+                SpeechInterface.interruptAndSpeak("Algorithm loaded. "
+                    + data.name + ". Right arrow to step forward, left to step back.");
             } catch (error) {
                 reportLoadError();
             }
