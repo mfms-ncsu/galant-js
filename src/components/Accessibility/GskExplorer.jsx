@@ -126,10 +126,9 @@ export default function GskExplorer() {
         if (!speechEnabled) {
             lastAnnouncement.current = null;
         }
-
-        console.log("graph is", graph)
-        console.log(`graph has ${graph.nodes.size} nodes`)
-
+        // @todo probably don't need this, but it works for now
+        // the right thing to do is setCurrentNodeId and let reAct
+        // handle any changes
         let localNodeId = currentNodeId;
 
         // if currentNodeId has not been defined, use the first node of the graph
@@ -144,9 +143,7 @@ export default function GskExplorer() {
                 return
             }
         }
-        console.log(`localNodeId = ${localNodeId}`)
         const currentNode = graph.nodes.get(localNodeId);
-        console.log("current node =", currentNode)
 
         let description = null;
         if (currentNode) {
@@ -218,7 +215,6 @@ export default function GskExplorer() {
             event.preventDefault();
 
             const node = graph.nodes.get(currentNodeId);
-            console.log(`stepping back, currentNode = ${currentNodeId}`)
 
             if (!node) {
                 SpeechInterface.cancelSpeech();
