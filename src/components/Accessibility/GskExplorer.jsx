@@ -42,10 +42,10 @@ function attributesToString(prefix, element) {
             value !== false &&
             value !== ""
         ) {
-            if ( name === "weight"
-                 && element.attributes.get("weightHidden") === true 
-                || name === "label"
-                 && element.attributes.get("labelHidden") === true
+            if ( (name === "weight"
+                 && element.attributes.get("weightHidden") === true) 
+                || (name === "label"
+                 && element.attributes.get("labelHidden") === true)
                 || name === "weightHidden"
                 || name === "labelHidden"
             ) {

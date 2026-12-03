@@ -63,6 +63,7 @@ function LoadButton({ tab, editorType }) {
             setTimeout(() => {
                 setShowLoadedMessage(false);
             }, 3000);
+            window.close();
         } catch (e) {
             const message = "The file could not be loaded. Check its contents in the editor, then choose Load again.";
             setLoadError(message + " Details: " + e.message);
