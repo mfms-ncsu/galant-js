@@ -113,6 +113,7 @@ function getSelectedTab(tabs) {
  */
 function addTab(tabs, data) {
     // Ensure the tab has a unique name
+    // @todo fix this so that we simply load new content rather than creating another tab
     let updatedName = data.name;
     let count = 1;
     while (getTabByName(tabs, updatedName)) {
