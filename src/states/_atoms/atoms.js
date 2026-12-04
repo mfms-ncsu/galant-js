@@ -14,6 +14,7 @@ export const promptQueueAtom = atom([]);
 export const promptAtom = atom(
     (get) => get(promptQueueAtom)[0]
 );
+export const promptSpokenAtom = atom(false);
 
 export const graphTabsAtom = atomWithStorage('graphTabs', []);
 export const algorithmTabsAtom = atomWithStorage('algorithmTabs', []);
