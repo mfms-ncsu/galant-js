@@ -367,11 +367,11 @@ function other(nodeId, edgeId) {
  * GRAPH EDITING
  */
 
-function addNode(x, y) {
+function addNode(x, y, nodeId) {
     if (stepDepth === 0) { postMessage({ action: "step" }) }
     let newNode;
-    [graph, changeManager, newNode] = GraphInterface.addNode(graph, changeManager, x, y);
-    postMessage({ action: "addNode", x: x, y: y });
+    [graph, changeManager, newNode] = GraphInterface.addNode(graph, changeManager, x, y, nodeId);
+    postMessage({ action: "addNode", x: x, y: y, nodeId: newNode });
     waitIfNeeded();
 
     return newNode;
@@ -1210,6 +1210,7 @@ export {
     
     // Output functions
     display,
+    description,
     speak,
     announce,
     print,

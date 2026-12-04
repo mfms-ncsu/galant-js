@@ -19,14 +19,14 @@ step(() => {
   clearEdgeColors();
 
   target = prompt("Enter target node:");
-  display(`Searching for '${target}'`);
+  announce(`Searching for '${target}'`);
 });
 
 // Looks for the root node by looking for inDegree of 0
 function getRoot() {
   for (const x of getNodes()) {
     if (inDegree(x) === 0) {
-      return outgoingNodes(x)[0];
+      return x;
     }
   }
 }
@@ -37,13 +37,15 @@ const start = getRoot();
 // Recursivly goes through the tree
 function search(node, target, lastVisited) {
   if (node === undefined) {
-    display(`'${target}' not found`);
+    announce(`'${target}' not found`);
     let createNode = promptBoolean(`Do you want to insert: '${target}'`);
 
     if (createNode) {
       step(() => {
-        addNodeIdAttrs(target, 0 ,0, undefined);
-        addEdge(lastVisited, target);
+        addNode(0, 0, target);
+        if (lastVisited !== undefined) {
+          addEdge(lastVisited, target);
+        }
       });
       step(() => {
         mark(target);
@@ -51,10 +53,10 @@ function search(node, target, lastVisited) {
         label(target, "#" + visit++);
       });
 
-      display(`Successully added: '${target}'`);
+      announce(`Successfully added: '${target}'`);
       return node;
     }
-    display(`Algorithm finished: '${target}' not found`);
+    announce(`Algorithm finished: '${target}' not found`);
     return node;
   }
 
@@ -82,5 +84,5 @@ function search(node, target, lastVisited) {
 
 // Starts postOrder traversal on the given node
 if (search(start, target)) {
-  display(`Algorithm finished: '${target}' successfully found`);
+  announce(`Algorithm finished: '${target}' successfully found`);
 }

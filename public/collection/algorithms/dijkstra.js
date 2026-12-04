@@ -65,7 +65,7 @@ step(() => {
     for ( const edge of getEdges() ) {
         if ( ! hasWeight(edge) ) {
             const weight = averageWeight()
-            display(`edge ${edge} has no weight, setting to average weight ${weight} ***`)
+            announce(`edge ${edge} has no weight, setting to average weight ${weight} ***`)
             setWeight(edge, weight)
         }
     }
@@ -83,6 +83,9 @@ nodePQ[start_node] = 0
 
 while ( PQsize() > 0 ) {
     const current_node = removeMin()
+    if (current_node === null) {
+        break;
+    }
     inTree[current_node] = true
     print(current_node)
     step(() => {
@@ -91,7 +94,7 @@ while ( PQsize() > 0 ) {
         if ( predecessorEdge[current_node] ) {
             color(predecessorEdge[current_node], "blue")
             setEdgeWidth(predecessorEdge[current_node], 6)
-            display(`node ${current_node} added
+            announce(`node ${current_node} added
                      with predecessor ${other(current_node, predecessorEdge[current_node])}`)
         }
     })
@@ -110,7 +113,7 @@ while ( PQsize() > 0 ) {
                     color(predecessorEdge[next_node], "yellow")
                     color(edge, "green")
                     setEdgeWidth(edge, 4)
-                    display(`relax ${edge} updated distance of ${next_node} to ${next_dist}`)
+                    announce(`relax ${edge} updated distance of ${next_node} to ${next_dist}`)
                 }
                 else {
                     color(edge, "red")
@@ -125,4 +128,4 @@ while ( PQsize() > 0 ) {
         }
     }
 }
-display("Algorithm finished: all reachable nodes have been visited")
+announce("Algorithm finished: all reachable nodes have been visited")

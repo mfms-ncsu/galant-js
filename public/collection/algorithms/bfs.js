@@ -10,7 +10,7 @@ let time = 0;
 function queueNode(node, weight) {
     queue.push(node);
     step(() => {
-        display(`queueing node ${node}, queue = [${queue}]`)
+        announce(`Added ${node} to the queue. Waiting in order: ${queue.join(", ")}.`)
         highlight(node);
         setWeight(node, weight);
         label(node, "#" + time++);
@@ -35,8 +35,7 @@ step(() => { // Initialize with start node
 while ( queue.length > 0 ) {
     const current = queue.shift();
     step(() => { // Visit node
-        display(`visiting node ${current}, queue = [${queue}]`)
-        display("Queue: " + queue);
+        announce(`Visiting ${current}. ${queue.length ? "Still waiting: " + queue.join(", ") : "The queue is empty"}.`);
         mark(current);
     });
     
@@ -61,4 +60,4 @@ while ( queue.length > 0 ) {
 //        });
     }
 }
-display("Algorithm finished: all reachable nodes have been visited")
+announce("Algorithm finished: all reachable nodes have been visited")

@@ -1,9 +1,7 @@
 /**
  * Another fun way to illustrate node movement. Nodes are moved into a sine wave and then undulated.
  */
-Algorithm.configure({
-    controlNodePosition: true
-})
+description("The nodes move along a sine wave. Step forward to move the nodes. Exit the algorithm to stop.")
 
 const xDistanceBetween = 50;
 const yDistance = 50;
@@ -19,7 +17,7 @@ step(() =>
     {
         for ( const nodeId of nodeIds ) {
             const newPosition = {x: i, y: getYCoordinate(i)};
-            setPosition(nodeId, newPosition);
+            setPosition(nodeId, newPosition.x, newPosition.y);
             i += xDistanceBetween;
         }
     }
@@ -30,7 +28,7 @@ for ( let inc = 1; true; inc+= 50) {
         let i = 0;
         for ( const nodeId of nodeIds ) {
             const newPosition = {x: i, y: getYCoordinate(i+inc)};
-            setPosition(nodeId, newPosition);
+            setPosition(nodeId, newPosition.x, newPosition.y);
             i+=xDistanceBetween;
         }
     })

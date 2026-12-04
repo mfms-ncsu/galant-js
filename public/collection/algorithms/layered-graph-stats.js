@@ -10,6 +10,6 @@ const total = totalCrossings()
 const bottleneck = bottleneckCrossings()
 const nonverticality =  totalNonVerticality()
 const bottleneck_verticality = bottleneckVerticality()
-display(`total crossings = ${total}, bottleneck crossings = ${bottleneck}
+announce(`total crossings = ${total}, bottleneck crossings = ${bottleneck}
     , nonverticality = ${nonverticality}
     , bottleneck verticality = ${bottleneck_verticality}`)

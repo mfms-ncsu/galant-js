@@ -224,7 +224,7 @@ function onMessage(algorithm, message) {
             store.set(graphAtom, newGraph)
             break
         case "addNode":
-            [newGraph, newChangeManager] = GraphInterface.addNode(graph, changeManager, message.x, message.y);
+            [newGraph, newChangeManager] = GraphInterface.addNode(graph, changeManager, message.x, message.y, message.nodeId);
             updateState(newGraph, newChangeManager);
             break;
         case "addEdge":

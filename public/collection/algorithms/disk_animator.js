@@ -2,9 +2,7 @@
  * A fun way to illustrate node movement. The graph shaped into a disk and spun around.
  */
 
-Algorithm.configure({
-    controlNodePosition: true
-})
+description("The nodes form a spinning disk. Step forward to move the nodes. Exit the algorithm to stop.")
 
 function getCoordinate(angle) {
     const x= 300 * Math.sin(angle);
@@ -21,7 +19,7 @@ step(() =>
     {
         for (const nodeId of nodeIds) {
             const newPosition = getCoordinate(i * angleIncrement);
-            setPosition(nodeId, newPosition);
+            setPosition(nodeId, newPosition.x, newPosition.y);
             i++;
         }
     }
@@ -32,7 +30,7 @@ for (let i = 0; true; i+=0.05) {
     step(() => {
         for (const nodeId of nodeIds) {
             const newPosition = getCoordinate(i + currentNodeIndex * angleIncrement);
-            setPosition(nodeId, newPosition);
+            setPosition(nodeId, newPosition.x, newPosition.y);
             currentNodeIndex++;
         }
     });

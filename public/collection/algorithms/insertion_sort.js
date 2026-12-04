@@ -28,7 +28,7 @@ while ( nodeIds.length > 0 ) {
     let toInsert = nodeIds.shift()
     let index = sorted.length
     step(() => {
-        display(`toInsert = ${toInsert}, weight = ${weight(toInsert)}`)
+        announce(`toInsert = ${toInsert}, weight = ${weight(toInsert)}`)
         setPosition(toInsert, index, 1)
         setShape(toInsert, "vee")
         color(toInsert, "cyan")
@@ -57,10 +57,10 @@ while ( nodeIds.length > 0 ) {
         incrementPosition(toInsert, 0, 1)
         setShape(toInsert, "star")
         color(toInsert, "yellow")
-        display(`inserting: index = ${index}, weight = ${weight(toInsert)}`)
+        announce(`inserting: index = ${index}, weight = ${weight(toInsert)}`)
     })
 }
-display("Done: nodes are sorted by weight")
+announce("Done: nodes are sorted by weight")
 
 // for ( const nodeId of nodeIds) {
     // move it up by one unit

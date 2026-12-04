@@ -80,7 +80,7 @@ step(() => {
     hideAllEdgeWeights();
     //hideAllEdgeLabels(); needs to be added in Thread.js
 })
-display("queueing nodes")
+announce("queueing nodes")
 
 queueAllNodes()
 
@@ -91,7 +91,7 @@ while ( PQsize() > 0 ) {
     if ( weight(next_node) === 0 ) break;
     step(() => {
         highlight(next_node)
-        display("adding node " + next_node)
+        announce("adding node " + next_node)
         color(next_node, "yellow")
         setShape(next_node, "star")
     })
@@ -113,7 +113,7 @@ while ( PQsize() > 0 ) {
         // put next_node into cover
         cover.add(next_node)
         cover_size += 1
-        display("cover size = " + cover_size)
+        announce("cover size = " + cover_size)
     })
 } // while nodePQ not empty
 step(() => {

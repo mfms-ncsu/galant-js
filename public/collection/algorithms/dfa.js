@@ -20,7 +20,7 @@ function init_transitions() {
                 if ( transition_table[state][symbol] === undefined ) {
                     transition_table[state][symbol] = transition;
                 } else {
-                    display(`Warning: Multiple values of delta(${state},${symbol}}, using delta(${state},${symbol}}) = target(${transition})`);
+                    announce(`Warning: Multiple values of delta(${state},${symbol}}, using delta(${state},${symbol}}) = target(${transition})`);
                     transition_table[state][symbol] = transition;
                 }
             }
@@ -56,13 +56,13 @@ while ( remaining_string.length > 0 ) {
         console.log(`Transitioning from ${current_state} to ${target(transition)} on symbol '${current_symbol}'`);
     } else {
         console.log(`No transition found for state ${current_state} on symbol '${current_symbol}'`);
-        display(`No transition found for state ${current_state} on symbol '${current_symbol}', assume reject`);
+        announce(`No transition found for state ${current_state} on symbol '${current_symbol}', assume reject`);
         break;
     }
     step(() => {
         highlight(current_state);
         highlight(transition);
         color(transition, "green");
-        display(`${read_so_far}-${remaining_string}`);
+        announce(`${read_so_far}-${remaining_string}`);
     });
 }

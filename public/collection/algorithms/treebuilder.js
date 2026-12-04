@@ -43,18 +43,23 @@ function getRoot() {
   return undefined;
 }
 
-function addNode(target, parent){
-  addNodeIdAttrs(target, 0, 0, target);
+function insertNode(target, parent){
+  if (getNodes().length && !getNodes().includes(parent)) {
+    announce("Choose an existing parent node.");
+    return;
+  }
+  const isRoot = getNodes().length === 0;
+  addNode(0, 0, target);
 
   //If no root
-  if (getRoot === undefined){
-    display(`No root found, '${target}' added as root`);
+  if (isRoot){
+    announce(`No root found, '${target}' added as root`);
     return;
   }
 
   //If root
   addEdge(parent, target);
-  display(`Successully added: '${target}' as child of '${parent}'`);
+  announce(`Successfully added: '${target}' as child of '${parent}'`);
 }
 
 // function deleteNode(target){
@@ -69,7 +74,7 @@ function addNode(target, parent){
   
 // }
 
-// Recursively finds target via inorder traversal and returns it (or undefined if not found)
+// Mark each node until the target is found.
 function search(node, target) {
   //Search didn't find the target
   if (node === undefined) {
@@ -83,13 +88,12 @@ function search(node, target) {
 
   //keep looking
   mark(node);
-  const children = outgoingNodes(node);
-
-  // First visit the left child
-  search(children[0], target);
-
-  // Finally visit the right child
-  search(children[1], target);
+  for (const child of outgoingNodes(node)) {
+    const found = search(child, target);
+    if (found !== undefined) {
+      return found;
+    }
+  }
 }
 
 
@@ -108,25 +112,24 @@ while (!promptBoolean("Is the tree done?")){
     let parent = prompt("What is the id of the parent node for the new node ('none' if the new node is the root)");
     
     if (search(getRoot(), weight)){ //Node FOUND
-      display(`Cannot add node '${weight}', it already exists`);
+      announce(`Cannot add node '${weight}', it already exists`);
     } else {  //Node NOT found
-      display(`'${weight}' NOT found, adding`);
-      addNode(weight, parent);
+      announce(`'${weight}' NOT found, adding`);
+      insertNode(weight, parent);
     }
 
   } else if (promptBoolean("Would you like to DELETE a node")){
     let nodeId = prompt("What is the id of the node you would like to delete");
     
     if (search(getRoot(), nodeId)){ //Node FOUND
-      display(`'${nodeId}' FOUND, deleting`);
+      announce(`'${nodeId}' FOUND, deleting`);
       deleteNode(nodeId);
     } else {  //Node NOT found
-      display(`Could not find node '${nodeId}' to delete`);
+      announce(`Could not find node '${nodeId}' to delete`);
     }
   } else {
-    display("Only adding and deleting nodes is supported currently");
+    announce("Only adding and deleting nodes is supported currently");
   }
 }
 
-display("The tree is done; the algorithm is finished");
-  
+announce("The tree is done; the algorithm is finished");

@@ -27,7 +27,7 @@ const component_color = ['brown', 'blue', 'red', 'violet', 'green', 'cyan', 'mag
  */
 function color_component(element, component) {
     step(() => {
-        display(`component for ${element} is ${component}`)
+        announce(`component for ${element} is ${component}`)
         const color_index = component % component_color.length
         color(element, component_color[color_index])
         highlight(element)
@@ -76,7 +76,7 @@ step(() => {
     clearEdgeColors()
 })
 
-display("Start reverse dfs")
+announce("Start reverse dfs")
 let component = 1
 while ( finished.length > 0 ) {
     const node = finished.pop()
@@ -85,12 +85,12 @@ while ( finished.length > 0 ) {
         component++
     }
 }
-display("Algorithm finished: Nodes in their components based on their colors")
+announce("Algorithm finished: Nodes in their components based on their colors")
 
 /********** vist functions ****************/
 
 function visit(node) {
-    display(`visit ${node}`);
+    announce(`visit ${node}`);
     unvisited.delete(node);
     step(() => {
         discoveryTimes[node] = time++;
@@ -100,10 +100,10 @@ function visit(node) {
 
      for ( const edge of outgoing(node) ) {
         const nextNode = other(node, edge);
-        display(`considering neighbor ${nextNode}`)
+        announce(`considering neighbor ${nextNode}`)
         if ( ! marked(nextNode) ) { // not yet visited
             step(() => {
-                display(`node ${nextNode} has not been visited`)
+                announce(`node ${nextNode} has not been visited`)
                 highlight(edge);
                 color(edge, "blue");
                 highlight(nextNode);
@@ -139,11 +139,11 @@ function visit(node) {
  */
 function reverse_visit(node, component) {
     // do animation first, logic later
-    display(`reverse visiting node ${node}`)
+    announce(`reverse visiting node ${node}`)
     step(() => {
         color_component(node, component)
         for ( const in_edge of incoming(node) ) {
-            display(`incoming edge is ${in_edge}`)
+            announce(`incoming edge is ${in_edge}`)
             const neighbor = other(node, in_edge)
             if ( ! has_component(neighbor) ) {
                 color_component(neighbor, component)
