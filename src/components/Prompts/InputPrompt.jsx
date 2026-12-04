@@ -22,9 +22,15 @@ export default function InputPrompt({prompt, callback, promptRef}) {
     }
 
     function onEnterPressed(event) {
-        if (!matchesShortcut(event, shortcuts.submitPrompt)) {
+        // does not work
+        // if ( ! matchesShortcut(event, shortcuts.algorithmSubmitPrompt) ) {
+        //     return;
+        // }
+        if ( ! matchesShortcut(event, shortcuts.submitPrompt) ) {
             return;
         }
+        // Does not work here - see PromptComponent.jsx
+        // SpeechInterface.speakText(inputValue + " entered");
         store.set(promptSpokenAtom, false);
         event.preventDefault();
         callback(inputValue);

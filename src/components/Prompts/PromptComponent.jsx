@@ -6,6 +6,7 @@ import PromptInterface from "interfaces/PromptInterface/PromptInterface";
 import AlgorithmErrorPrompt from "./AlgorithmErrorPrompt";
 import InputPrompt from "./InputPrompt";
 import ConfirmationPrompt from "./ConfirmationPrompt";
+import SpeechInterface from "interfaces/SpeechInterface/SpeechInterface";
 
 // Mapping of prompt types to their corresponding components
 const typeMapping = {
@@ -32,6 +33,7 @@ export default function PromptComponent() {
     function onCallback(value) {
         // Run the callback
         prompt.callback(value);
+        SpeechInterface.speakText(value + " entered");
 
         // Dequeue the prompt
         setPromptQueue(PromptInterface.dequeuePrompt(promptQueue));

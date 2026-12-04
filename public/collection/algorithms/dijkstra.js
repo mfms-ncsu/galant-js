@@ -83,8 +83,6 @@ step(() => {
     }
 })
 
-// @todo get rid of the next line when we are able to speak prompts
-speak("In the next step, type name of a start node.")
 let start_node = promptNode("Enter starting node:", " is not a valid node");
 setWeight(start_node, 0)
 showWeight(start_node)
