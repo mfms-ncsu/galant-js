@@ -123,7 +123,7 @@ while ( PQsize() > 0 ) {
                 if ( predecessorEdge[next_node] ) {
                     color(predecessorEdge[next_node], "yellow")
                     color(edge, "green")
-                    setEdgeWidth(edge, 4)
+                    highlight(edge)
                     announce(`Edge from ${source(edge)} to ${target(edge)} updates distance for ${next_node} to ${next_dist}`)
                 }
                 else {
