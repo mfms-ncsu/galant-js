@@ -1,5 +1,5 @@
 /**
- * Shows the graph introduction from an algorithm.
+ * Shows the description of an algorithm; called via the description() function in Thread.js
  * @author Henry Tavares
  */
 import IntroductionDialog from "components/Accessibility/IntroductionDialog";
