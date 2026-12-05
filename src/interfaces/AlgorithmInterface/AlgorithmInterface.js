@@ -237,7 +237,7 @@ function onMessage(algorithm, message) {
             clearTimeout(algorithm.timeoutId);
             newQueue = PromptInterface.queuePrompt(
                 promptQueue,
-                { type: 'description', text: message.text + " Hit return to continue" },
+                { type: 'description', text: message.text /* + " Hit return to continue" */ },
                 () => {
                     SpeechInterface.cancelSpeech();
                     setupTimeout(algorithm);

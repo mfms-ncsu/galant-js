@@ -10,7 +10,10 @@ export default function IntroductionDialog({ title, text, onClose, onHelp }) {
     const continueButton = useRef();
 
     useEffect(() => {
-        SpeechInterface.interruptAndSpeak(`${title}. ${text}`);
+        SpeechInterface.speakText(`${title}. `);
+        SpeechInterface.speakText("   Hit return to skip. ")
+        SpeechInterface.speakText(`${text}. `);
+        SpeechInterface.speakText("Hit return to continue.")
         return () => SpeechInterface.cancelSpeech();
     }, [title, text]);
 
