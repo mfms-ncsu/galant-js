@@ -17,9 +17,9 @@ export default function WelcomeDialog() {
         window.setTimeout(() => window.dispatchEvent(new Event("open-help")), 0);
     }
 
-    const text = `Welcome to GALANT. Explore graphs and follow algorithms one step at a time.
+    const text = `Explore graphs and follow algorithms one step at a time.
 
-Press ${shortcutLabel(shortcuts.toggleSpeech)} to turn speech on or off. Speech starts off. Use Tab to move through controls and Enter or Space to activate them.
+Press ${shortcutLabel(shortcuts.toggleSpeech)} to turn speech on or off. Use Tab to move through controls and Enter or Space to activate them.
 
 Open the Graph editor to load a graph, then the Algorithm editor to load an algorithm. You can replace either without reloading the other.
 

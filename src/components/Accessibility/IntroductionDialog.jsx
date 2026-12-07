@@ -5,6 +5,10 @@
 import { useEffect, useRef } from "react";
 import { Dialog } from "@headlessui/react";
 import SpeechInterface from "interfaces/SpeechInterface/SpeechInterface";
+import { speechEnabledAtom } from "states/_atoms/atoms";
+import { useAtom } from "jotai";
+
+const speechEnabled = useAtom(speechEnabledAtom)
 
 export default function IntroductionDialog({ title, text, onClose, onHelp }) {
     const continueButton = useRef();
@@ -15,7 +19,7 @@ export default function IntroductionDialog({ title, text, onClose, onHelp }) {
         SpeechInterface.speakText(`${text}. `);
         SpeechInterface.speakText("Hit return to continue.")
         return () => SpeechInterface.cancelSpeech();
-    }, [title, text]);
+    }, [title, text, speechEnabled]);
 
     return (
         <Dialog open={true} onClose={onClose} initialFocus={continueButton} className="relative z-[100]">
