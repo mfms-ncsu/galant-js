@@ -8,10 +8,9 @@ import SpeechInterface from "interfaces/SpeechInterface/SpeechInterface";
 import { speechEnabledAtom } from "states/_atoms/atoms";
 import { useAtom } from "jotai";
 
-const speechEnabled = useAtom(speechEnabledAtom)
-
 export default function IntroductionDialog({ title, text, onClose, onHelp }) {
     const continueButton = useRef();
+    const speechEnabled = useAtom(speechEnabledAtom)
 
     useEffect(() => {
         SpeechInterface.speakText(`${title}. `);

@@ -8,7 +8,6 @@ import GraphInterface from "interfaces/GraphInterface/GraphInterface";
 import ChangeManager from "states/ChangeManager/ChangeManager";
 import { ArrowLeftIcon, ArrowPathIcon, ArrowRightIcon } from "@heroicons/react/24/solid";
 import PrimaryButton from "components/Buttons/PrimaryButton";
-import SecondaryButton from "components/Buttons/SecondaryButton";
 import ExitButton from "components/Buttons/ExitButton";
 
 /**

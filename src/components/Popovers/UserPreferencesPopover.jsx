@@ -346,7 +346,7 @@ export default function UserPreferencesPopover() {
                                             </div>
 
                                             <p className="mt-1 text-right text-xs text-gray-500">
-                                                Enter a speed from 0.25x to 10x in increments of 0.25.
+                                                Enter a speed from 0.5x to 10x in increments of 0.25.
                                             </p>
                                         </div>
                                     </div>

@@ -73,7 +73,7 @@ export default function EditControls() {
 
     // Decrease speech speed down to 1x.
     function decreaseSpeechSpeed() {
-        setSpeechSpeed(currentSpeed => Math.max(currentSpeed - 0.25, 0.25));
+        setSpeechSpeed(currentSpeed => Math.max(currentSpeed - 0.25, 0.5));
     }
 
     // Add event listener for keyboard shortcuts
