@@ -70,7 +70,7 @@ function moveToSorted(node) {
 }
 
 function quicksort(list, left, right, depth) {
-    display(`-> [${weights(list)}], left = ${left}, right = ${right}, depth = ${depth}`)
+    announce(`-> [${weights(list)}], left = ${left}, right = ${right}, depth = ${depth}`)
     if ( list.length == 0 ) return list
     if ( list.length == 1 ) {
         step(() => {
@@ -80,7 +80,7 @@ function quicksort(list, left, right, depth) {
         return list
     }
     let pivot = list.random()
-    display("  pivot = " + weight(pivot))
+    announce("  pivot = " + weight(pivot))
     placePivot(pivot, depth, right)
     let less = []
     let greater = []
@@ -107,9 +107,9 @@ function quicksort(list, left, right, depth) {
             })
         }
     }
-    display("  less    = " + weights(less))
-    display("  equal   = " + weights(equal))
-    display("  greater = " + weights(greater))
+    announce("  less    = " + weights(less))
+    announce("  equal   = " + weights(equal))
+    announce("  greater = " + weights(greater))
     equal.push(pivot)
     for ( const node of equal ) {
         placeNode(node, depth, lessEnd, "yellow", "star")
@@ -117,14 +117,14 @@ function quicksort(list, left, right, depth) {
     }
     less = quicksort(less, left, left + less.length - 1, depth + 1)
     greater = quicksort(greater, lessEnd, right, depth + 1)
-    display("  less (sorted)    = " + weights(less))
-    display("  greater (sorted) = " + weights(greater))
+    announce("  less (sorted)    = " + weights(less))
+    announce("  greater (sorted) = " + weights(greater))
 
     list = less.concat(equal).concat(greater)
     for ( const node of list ) {
         moveToSorted(node)
     }
-    display(`<- [${weights(list)}]`)
+    announce(`<- [${weights(list)}]`)
     return list
 }
 
@@ -137,4 +137,4 @@ step(() => {
 
 lineUpNodes(nodeIds)
 quicksort(nodeIds, 0, nodeIds.length - 1, 1);
-display("Done sorting nodes by weight")
+announce("Done sorting nodes by weight")

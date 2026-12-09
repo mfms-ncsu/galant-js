@@ -68,7 +68,7 @@ step(() => {
     hideAllEdgeWeights();
     //hideAllEdgeLabels(); needs to be added in Thread.js
 })
-display("queueing nodes")
+announce("queueing nodes")
 
 queueAllNodes()
 
@@ -79,7 +79,7 @@ while ( PQsize() > 0 ) {
     step(() => {
         highlight(next_node)
         hideNodeWeight(next_node)
-        display("adding node " + next_node)
+        announce("adding node " + next_node)
         color(next_node, "yellow")
         setShape(next_node, "star")
     })
@@ -109,6 +109,6 @@ while ( PQsize() > 0 ) {
     // put next_node into packing
     packing.add(next_node)
     packing_size += 1
-    display("packing size = " + packing_size)
+    announce("packing size = " + packing_size)
 } // while nodePQ not empty
-display("Done: all nodes have been packed into edge-disjoint sets, packing size = " + packing_size)
+announce("Done: all nodes have been packed into edge-disjoint sets, packing size = " + packing_size)

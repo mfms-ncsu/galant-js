@@ -72,7 +72,7 @@ step(() => {
     for ( const edge of getEdges() ) {
         if ( ! hasWeight(edge) ) {
             const weight = averageWeight()
-            display(`edge ${edge} has no weight, setting to average weight ${weight} ***`)
+            announce(`edge ${edge} has no weight, setting to average weight ${weight} ***`)
             setWeight(edge, weight)
         }
     }
@@ -124,7 +124,7 @@ while ( PQsize() > 0 ) {
                     color(predecessorEdge[next_node], "yellow")
                     color(edge, "green")
                     setEdgeWidth(edge, 4)
-                    announce(`use edge ${edge} to distance for ${next_node} to ${next_dist}`)
+                    announce(`use edge ${edge} to update distance for ${next_node} to ${next_dist}`)
                 }
                 else {
                     announce(`encountered ${next_node} for the first time, distance is ${next_dist}`)

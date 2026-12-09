@@ -19,7 +19,7 @@ let savedBottleneckPositions = copyNodePositions();
  */
 function displayMessage( layer, sweepDirection ) {
     const crossings = totalCrossings();
-    display( `pass = ${pass}, iteration = ${iteration}, layer = ${layer}, direction = ${sweepDirection}, crossings = ${crossings}, min = ${minCrossings}, bottleneck = ${edgeCrossings}, min = ${minEdgeCrossings}`);
+    announce( `pass = ${pass}, iteration = ${iteration}, layer = ${layer}, direction = ${sweepDirection}, crossings = ${crossings}, min = ${minCrossings}, bottleneck = ${edgeCrossings}, min = ${minEdgeCrossings}`);
 };
 
 /**
@@ -169,13 +169,13 @@ while( true ) {
 //display minimum crossing graph
 step(() => {
     applyNodePositions(savedPositions);
-    display( `min pass = ${minPass}, min iteration = ${minIteration}, min crossings = ${minCrossings} `);
+    announce( `min pass = ${minPass}, min iteration = ${minIteration}, min crossings = ${minCrossings} `);
     evenlySpacedLayout()
 })
 
 //display minimum bottlneck graph
 step(() => {
     applyNodePositions(savedBottleneckPositions);
-    display( `min pass = ${minBottleneckPass}, min iteration = ${minBottleneckIteration}, min bottlneck = ${minEdgeCrossings} `);
+    announce( `min pass = ${minBottleneckPass}, min iteration = ${minBottleneckIteration}, min bottlneck = ${minEdgeCrossings} `);
     evenlySpacedLayout()
 })

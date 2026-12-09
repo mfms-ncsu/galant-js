@@ -49,7 +49,7 @@ function queueAllNodes() {
  */
 function addToCover(next_node, neighbor) {
     step(() => {
-        display(`node ${neighbor} dominates ${next_node}`)
+        announce(`node ${neighbor} dominates ${next_node}`)
         for ( const edge_to_remove of incident(neighbor) ) {
             const to_decrease = other(neighbor, edge_to_remove)
             setWeight(to_decrease, weight(to_decrease) - 1)
@@ -75,7 +75,7 @@ step(() => {
     hideAllEdgeWeights();
     hideAllEdgeLabels();
 })
-display("queueing nodes")
+announce("queueing nodes")
 
 queueAllNodes()
 
@@ -93,12 +93,12 @@ while ( ! PQisEmpty() ) {
     if ( isHidden(next_node) ) continue
     step(() => {
         highlight(next_node)
-        display("checking node " + next_node)
+        announce("checking node " + next_node)
         color(next_node, "yellow")
         setShape(next_node, "star")
     })
     for ( const neighbor of visibleNeighbors(next_node) ) {
-        display(`Does ${neighbor} dominate ${next_node}?`)
+        announce(`Does ${neighbor} dominate ${next_node}?`)
         let next_incident = new Set(incident(next_node))
         let neighbor_incident = new Set(incident(neighbor))              
         let all_incident = next_incident.union(neighbor_incident)
@@ -143,7 +143,7 @@ while ( ! PQisEmpty() ) {
             addToCover(next_node, neighbor)
         } // if neighbor dominates
         else {
-            display(`${neighbor} does not dominate ${next_node}`)
+            announce(`${neighbor} does not dominate ${next_node}`)
         }
         // clear all animations from this dominance check and blacken nodes removed from queue
         step(() => {

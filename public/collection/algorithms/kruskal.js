@@ -37,7 +37,7 @@ step(() => {
     for ( const edge of getEdges() ) {
         if ( ! hasWeight(edge) ) {
             // setWeight(edge, euclidian(edge));
-            display(`edge ${edge} has no weight, setting to 1`)
+            announce(`edge ${edge} has no weight, setting to 1`)
             setWeight(edge, 1)
         }
     }
@@ -68,7 +68,7 @@ for ( const edge of edgeList ) {
         if ( findSet(s) == findSet(t) ) {
             color(edge, "yellow")
             hideEdgeWeight(edge)
-            display(`endpoints ${s} and ${t} are already connected`)
+            announce(`endpoints ${s} and ${t} are already connected`)
         }
         else {
             color(edge, "blue")
@@ -76,7 +76,7 @@ for ( const edge of edgeList ) {
             totalWeight += weight(edge)
             numForestEdges++
             union(s, t)
-            display(`current forest has weight ${totalWeight}`)
+            announce(`current forest has weight ${totalWeight}`)
         }
         setShape(s, "ellipse")
         setShape(t, "ellipse")
@@ -85,4 +85,4 @@ for ( const edge of edgeList ) {
     })
     if ( numForestEdges == numNodes - 1 ) break
 }
-display(`--- Done, totalWeight = ${totalWeight}`)
+announce(`--- Done, totalWeight = ${totalWeight}`)

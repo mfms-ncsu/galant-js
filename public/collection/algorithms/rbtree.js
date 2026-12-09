@@ -270,7 +270,7 @@ function addNodeRBT(subroot, newWeight) {
       const newNode = addNode()
       // for debugging
       // label(newNode, newNode)
-      display("Empty tree, creating a new root")
+      announce("Empty tree, creating a new root")
       replaceLeaf(newNode, newWeight)
       makeBlack(newNode)
     })
@@ -282,7 +282,7 @@ function addNodeRBT(subroot, newWeight) {
     let newNode
     step(() => {
       newNode = replaceLeaf(subroot, newWeight)
-      display(`Added new (red) node, now need to check for and possibly handle double red`)
+      announce(`Added new (red) node, now need to check for and possibly handle double red`)
     })
     resolveRed(newNode)
   } else {
@@ -293,7 +293,7 @@ function addNodeRBT(subroot, newWeight) {
       addNodeRBT(getRight(subroot), newWeight)
     } else {
       // weights are equal
-      display(`A node with key ${newWeight} already exists`)
+      announce(`A node with key ${newWeight} already exists`)
     }
   }
 }
@@ -305,7 +305,7 @@ function resolveRed(node) {
   const parent = getParent(node)
   // only case we need to handle is a red parent
   if ( isBlack(parent) ) {
-    display(`node has black parent, so no double red`)
+    announce(`node has black parent, so no double red`)
     return
   }
 
@@ -313,7 +313,7 @@ function resolveRed(node) {
   const uncle = getSibling(parent)
   step(() => {
     makeDoubleRed(node)
-    display(`Double red at node with key ${weight(node)}, uncle with key = ${weight(uncle)}`)
+    announce(`Double red at node with key ${weight(node)}, uncle with key = ${weight(uncle)}`)
   })
 
   if ( isBlack(uncle) ) {
@@ -323,13 +323,13 @@ function resolveRed(node) {
     // Since subtree root may change during restructuring, the grandparent may have a different child.
     // We need to know which child is replaced unless the parent is the root, i.e., has no parent.
     clearDoubleRed(node)
-    display(`black uncle -> restructure and recolor`)
+    announce(`black uncle -> restructure and recolor`)
     const newSubroot = restructure(node)
     step(() => {
       makeBlack(newSubroot)
       makeRed(getLeft(newSubroot))
       makeRed(getRight(newSubroot))
-      display(`Retructuring and recoloring has occurred, done`)
+      announce(`Retructuring and recoloring has occurred, done`)
     })
   } else {
     // Now we deal with a red uncle
@@ -337,15 +337,15 @@ function resolveRed(node) {
     // Recoloring will turn the parent red, which may cause a double red up the line
     // Note: If parent is the root, it can stay black; this case is dealt with up the line as well
     const grandparent = getParent(parent)
-    display(`red uncle -> recolor`)
+    announce(`red uncle -> recolor`)
     step(() => {
       makeBlack(parent)
       makeBlack(uncle)
       if ( ! isRoot(grandparent) ) {
         makeRed(grandparent)
-        display(`Grandparent has turned red, so not done`)
+        announce(`Grandparent has turned red, so not done`)
       } else {
-        display(`Grandparent is root, done`)
+        announce(`Grandparent is root, done`)
       }
       clearDoubleRed(node)
     })
@@ -380,7 +380,7 @@ function findInOrderPredecessor(currentNode) {
 
   // If I have no real right child, I am the predecessor
   step(() => {
-    display(`Found predecessor at node with key ${weight(currentNode)}`)
+    announce(`Found predecessor at node with key ${weight(currentNode)}`)
     unaccentPath(currentNode)
   })
   return currentNode
@@ -396,13 +396,13 @@ function findInOrderPredecessor(currentNode) {
  */
 function findNodeToRemove(subroot, weightToRemove) {
   step(() => {
-    display(`Looking for node with key ${weightToRemove} to remove`)
+    announce(`Looking for node with key ${weightToRemove} to remove`)
     accentNode(subroot);
   })
 
   // Couldn't find node we are trying to delete, error
   if ( isDummy(subroot) ) {
-    display(`Could not find node with key ${weightToRemove}`);
+    announce(`Could not find node with key ${weightToRemove}`);
     unaccentPath(subroot)
     return null;
   }
@@ -418,7 +418,7 @@ function findNodeToRemove(subroot, weightToRemove) {
 
   if ( ! hasTwoRealChildren(subroot) ) {
     step(() => {
-      display(`found node to remove, has at least one dummy child, so remove directly`)
+      announce(`found node to remove, has at least one dummy child, so remove directly`)
      unaccentPath(subroot)
     })
     return subroot;
@@ -429,7 +429,7 @@ function findNodeToRemove(subroot, weightToRemove) {
   // Find in-order predecessor, remember color of subroot for later
   const subrootWasRed = isRed(subroot)
   step(() => {
-    display("Looking for in-order predecessor")
+    announce("Looking for in-order predecessor")
     color(subroot, "black")
   })
   const predecessor = findInOrderPredecessor(getLeft(subroot));
@@ -445,7 +445,7 @@ function findNodeToRemove(subroot, weightToRemove) {
     }
     color(predecessor, "black");
   })
-  display(`Found predecessor with key ${predWeight}`)
+  announce(`Found predecessor with key ${predWeight}`)
   return predecessor
 }
 
@@ -468,7 +468,7 @@ function remedyDoubleBlack(node) {
   const redChild = getRedChild(sibling)
   if ( isBlack(sibling) && redChild !== undefined ) {
     step(() => {
-      display(`Found red child of sibling with key ${weight(redChild)}, so restructure`)
+      announce(`Found red child of sibling with key ${weight(redChild)}, so restructure`)
       clearDoubleBlack(node)
     })
     const newParent = restructure(redChild)
@@ -491,14 +491,14 @@ function remedyDoubleBlack(node) {
       clearDoubleBlack(node)
       makeRed(sibling)
       if ( isRed(parent) ) {
-        display(`black sibling and parent is red: make parent black and sibling red`)
+        announce(`black sibling and parent is red: make parent black and sibling red`)
         makeBlack(parent)
       }
       else if ( ! isRoot(parent) ) {
         makeDoubleBlack(parent)
-        display(`black sibling and parent is neither red nor the root, continue looking to remedy double black`)
+        announce(`black sibling and parent is neither red nor the root, continue looking to remedy double black`)
       } else {
-        display(`black sibling and parent is root, no need to do anything`)
+        announce(`black sibling and parent is root, no need to do anything`)
       }
     })
     if ( ! parentWasRed && ! isRoot(parent) ) {
@@ -511,7 +511,7 @@ function remedyDoubleBlack(node) {
   // Case 3: sibling is red
   // Here we need to rotate so that the sibling becomes the new subtree root.
   // It will always be a single rotation, centered on the sibling
-  display(`Red sibling: rotate sibling upward and continue looking for double black`)
+  announce(`Red sibling: rotate sibling upward and continue looking for double black`)
   step(() => {
     if ( isLeftChild(sibling) ) {
       restructure(getLeft(sibling))
@@ -531,11 +531,11 @@ function remedyDoubleBlack(node) {
  * @param weightToRemove weight of the node to be removed
  */
 function removeNodeRBT(root, weightToRemove) {
-  display(`Removing node with key ${weightToRemove}`)
+  announce(`Removing node with key ${weightToRemove}`)
   // first identify the actual node to remove, which may be the one holding the inorder predecessor
   const nodeToRemove = findNodeToRemove(root, weightToRemove)
   if ( nodeToRemove === null ) {
-    display(`no node with key ${weightToRemove} exists in the tree`)
+    announce(`no node with key ${weightToRemove} exists in the tree`)
     return
   }
 
@@ -559,7 +559,7 @@ function removeNodeRBT(root, weightToRemove) {
   if ( isRoot(nodeToRemove) ) {
     if ( isDummy(replacement) ) {
       step(() => {
-        display("root has two dummy children, tree is now empty")
+        announce("root has two dummy children, tree is now empty")
         deleteNode(nodeToRemove)
         deleteNode(dummyChild)
         deleteNode(replacement)
@@ -570,7 +570,7 @@ function removeNodeRBT(root, weightToRemove) {
     // and color it black
     // black height property is preserved because there is no other branch
     step(() => {
-      display(`Replacing root with node that has key ${weight(sibling)}`)
+      announce(`Replacing root with node that has key ${weight(sibling)}`)
       deleteNode(nodeToRemove)
       deleteNode(dummyChild)
       makeBlack(replacement)
@@ -584,7 +584,7 @@ function removeNodeRBT(root, weightToRemove) {
   const rightChild = getRight(parent)
   const removedLeft = nodeToRemove === leftChild
   step(() => {
-    display(`Replacing deleted node with node that has key ${weight(replacement)}`)
+    announce(`Replacing deleted node with node that has key ${weight(replacement)}`)
     deleteNode(nodeToRemove)
     deleteNode(dummyChild)
     addEdge(parent, replacement)
@@ -598,7 +598,7 @@ function removeNodeRBT(root, weightToRemove) {
   // one easy case is if the replacememt is red
   if ( isRed(replacement) ) {
     step(() => {
-      display(`Easy case: replacement is red, so make it black`)
+      announce(`Easy case: replacement is red, so make it black`)
       makeBlack(replacement)
     })
     return
@@ -609,19 +609,19 @@ function removeNodeRBT(root, weightToRemove) {
   // if sibling is a dummy its subtree has black depth 1
   // this means the replacement subtree will have black depth at least that  
   if ( isDummy(sibling) ) {
-    display(`replacement is black and its sibling is a dummy, no need to do anything`)
+    announce(`replacement is black and its sibling is a dummy, no need to do anything`)
     return
   }
 
   // if sibling is red and has a dummy child its subtree has black depth 1
   // note: if either child is dummy, the other must be as well
   if ( isRed(sibling) && isDummy(getLeft(sibling)) ) {
-    display(`replacement is black, its sibling is red and has a dummy child, no need to do anything`)
+    announce(`replacement is black, its sibling is red and has a dummy child, no need to do anything`)
     return
   }
 
   step(() => {
-    display(`Double black situation, need to fix`)
+    announce(`Double black situation, need to fix`)
     makeDoubleBlack(replacement)
   })
   remedyDoubleBlack(replacement)
@@ -638,18 +638,18 @@ step(() => {
   clearNodeLabels()
 })
 let running = true;
-display("Red/black tree animation. To add nodes, give positive numbers; to remove, negative and to stop 0")
+announce("Red/black tree animation. To add nodes, give positive numbers; to remove, negative and to stop 0")
 while ( running ) {
   const weight = promptNumber("Add (> 0), remove (< 0) or stop (0)")
   if (weight > 0) {
-    display(`Adding node with key ${weight}`)
+    announce(`Adding node with key ${weight}`)
     addNodeRBT(getRoot(), weight);
   } else if (weight < 0) {
-    display(`Deleting node with key ${-weight}`)
+    announce(`Deleting node with key ${-weight}`)
     removeNodeRBT(getRoot(), -weight);  
   } else {
     running = false; 
   }
 }
 
-display("The tree is done; the algorithm is finished");
+announce("The tree is done; the algorithm is finished");

@@ -85,12 +85,12 @@ function dummify(nodeId) {
  */
 function undummify(nodeId, weight) {
   step(() => {
-    display(`replacing dummy node with node that has weight ${weight}`)
+    announce(`replacing dummy node with node that has weight ${weight}`)
     setAttribute(nodeId, "dummy", false);
     setWeight(nodeId, weight);
     setAttribute(nodeId, "weightInNode", true);
     hideWeight(nodeId);
-    display(`Added node with weight ${weight}`)
+    announce(`Added node with weight ${weight}`)
   });
   return nodeId;
 }
@@ -119,7 +119,7 @@ function addNodeBST(x, k) {
     step(() => {
       const newNode = addNode();
       setWeight(newNode, k);
-      display(`done: created root with weight ${k}`);
+      announce(`done: created root with weight ${k}`);
     })
     return;
   }
@@ -128,7 +128,7 @@ function addNodeBST(x, k) {
 
   // Found duplicate node
   if ( k === weight(x) ) {
-    display(`Node with key ${k} already exists`);
+    announce(`Node with key ${k} already exists`);
     return;
   }
 
@@ -146,13 +146,13 @@ function addNodeBST(x, k) {
       addEdge(x, newNode);
       addEdge(x, dummy)
       if ( k < weight(x) ) {
-        display(`at a leaf with weight ${weight(x)}, adding left child with weight ${k}, dummy right child`)
+        announce(`at a leaf with weight ${weight(x)}, adding left child with weight ${k}, dummy right child`)
         setChildren(x, [newNode, dummy])
       } else {
-        display(`at a leaf with weight ${weight(x)}, adding right child with weight ${k}, dummy left child`)
+        announce(`at a leaf with weight ${weight(x)}, adding right child with weight ${k}, dummy left child`)
         setChildren(x, [dummy, newNode])
       } 
-      display(`done: added node with weight ${k}`)
+      announce(`done: added node with weight ${k}`)
     });
     unaccent(x)
     return;
@@ -163,13 +163,13 @@ function addNodeBST(x, k) {
   if ( k < weight(x) ) {
     step(() => {
       unaccent(x)
-      display(`at node with weight ${weight(x)} greater than ${k}, take left branch`)
+      announce(`at node with weight ${weight(x)} greater than ${k}, take left branch`)
     })
     return addNodeBST(getLeft(x), k);
   } else {
     step(() => {
       unaccent(x)
-      display(`at node with weight ${weight(x)} less than ${k}, take right branch`)
+      announce(`at node with weight ${weight(x)} less than ${k}, take right branch`)
     })
     return addNodeBST(getRight(x), k);
   }
@@ -205,7 +205,7 @@ function isRightChild(nodeId) {
  */
 function findInOrderPredecessor(currentNode) {
   step(() => {
-    display(`looking for inorder predecessor of node with weight ${weight(currentNode)}`)
+    announce(`looking for inorder predecessor of node with weight ${weight(currentNode)}`)
     accentNode(currentNode)
   })
   // While there is a real right child, go right
@@ -216,7 +216,7 @@ function findInOrderPredecessor(currentNode) {
   }
 
   // If I have no real right child, I am the predecessor
-  display(`no right child, found predecessor at node with weight ${weight(currentNode)}`)
+  announce(`no right child, found predecessor at node with weight ${weight(currentNode)}`)
   return currentNode
 }
 
@@ -232,7 +232,7 @@ function terminalNodeDeletion(x, isPredecessor) {
     if ( parent === null || parent === undefined ) {
       // Deleting the root node which is the only node in the tree
       deleteNode(x);
-      display(`Deleted the root: the tree is now empty`);
+      announce(`Deleted the root: the tree is now empty`);
       return;
     }
     // not the root, so has a parent
@@ -241,9 +241,9 @@ function terminalNodeDeletion(x, isPredecessor) {
       // delete x and its sibling dummy
       step(() => {
         if ( isPredecessor ) {
-            display(`deleting inorder predecessor with weight ${weight(x)} and its dummy sibling`)
+          announce(`deleting inorder predecessor with weight ${weight(x)} and its dummy sibling`)
         } else {
-          display(`deleting node with weight ${weight(x)} and its dummy sibling`)
+          announce(`deleting node with weight ${weight(x)} and its dummy sibling`)
         }
         deleteNode(x);
         deleteNode(sibling);
@@ -257,9 +257,9 @@ function terminalNodeDeletion(x, isPredecessor) {
     // and put a dummy node on the other side
     step(() => {
       if ( isPredecessor ) {
-        display(`deleting predecessor node with weight ${weight(x)}, by turning it into a dummy`)
+        announce(`deleting predecessor node with weight ${weight(x)}, by turning it into a dummy`)
       } else {
-        display(`deleting node with weight ${weight(x)}, by turning it into a dummy`)
+        announce(`deleting node with weight ${weight(x)}, by turning it into a dummy`)
       }
       dummify(x);
     })
@@ -277,8 +277,8 @@ function terminalNodeDeletion(x, isPredecessor) {
     // if x is the root, there is no parent,
     //  so no need to delete edge nor figure out if x is left or right child
     // simply delete it and the real child becomes the new root automatically
-    display(`node with weight ${weight(x)} is the root, so delete it`);
-    display(`new root has weight ${weight(theRealChild)}`);
+    announce(`node with weight ${weight(x)} is the root, so delete it`);
+    announce(`new root has weight ${weight(theRealChild)}`);
     deleteNode(x);
     return;
   }
@@ -289,11 +289,11 @@ function terminalNodeDeletion(x, isPredecessor) {
   const sibling = getSibling(x);
   step(()=> {
     if ( isPredecessor ) {
-      display(`delete predecessor node with weight ${weight(x)}`)
+      announce(`delete predecessor node with weight ${weight(x)}`)
     } else {
-      display(`delete node with weight ${weight(x)}`)
+      announce(`delete node with weight ${weight(x)}`)
     }
-    display(`shift its ${xIsRightChild ? "right" : "left"} child with weight ${weight(theRealChild)} into its place`)
+    announce(`shift its ${xIsRightChild ? "right" : "left"} child with weight ${weight(theRealChild)} into its place`)
 
     deleteNode(x);
     addEdge(parent, theRealChild);
@@ -316,7 +316,7 @@ function terminalNodeDeletion(x, isPredecessor) {
 function deleteNodeBST(x, k) {
   // Couldn't find node we are trying to delete, error
   if ( x === undefined || getAttribute(x, "dummy") || ( isLeaf(x) && k != weight(x) ) ){
-    display(`Could not find node ${k} to delete`);
+    announce(`Could not find node ${k} to delete`);
     return;
   }
 
@@ -340,7 +340,7 @@ function deleteNodeBST(x, k) {
 
   // Find in-order predecessor
   step(() => {
-    display(`Looking for inorder predecessor of node with weight ${weight(x)}`)
+    announce(`Looking for inorder predecessor of node with weight ${weight(x)}`)
     color(x, "black")
   })
   const predecessor = findInOrderPredecessor(getLeft(x));
@@ -348,14 +348,14 @@ function deleteNodeBST(x, k) {
   // Replace deleted node weight with in-order predecessor weight
   const predWeight = weight(predecessor);
   step(() => {
-    display(`change weight of node to be deleted to that of predecessor`)
+    announce(`change weight of node to be deleted to that of predecessor`)
     setWeight(x, predWeight);
     uncolor(x)
     color(predecessor, "black");
   })
   // Now delete the predecessor node, which has at most one child
   terminalNodeDeletion(predecessor, true);
-  display(`deleted node with weight ${k}, replacing it with its predecessor`);
+  announce(`deleted node with weight ${k}, replacing it with its predecessor`);
   return
 }
 
@@ -370,20 +370,20 @@ step(() => {
   cleanTree();
 })
 let running = true;
-display("Binary search tree animation. To add nodes, give positive weights; to remove, negative and to stop 0")
+announce("Binary search tree animation. To add nodes, give positive weights; to remove, negative and to stop 0")
 while ( running ) {
   // the following does not work; something is amiss with prompts and line feeds
-  display("enter another number")
+  announce("enter another number")
   const weight = promptNumber("Add (weight > 0), remove (-weight) or stop (0)")
   if (weight > 0) {
-    display(`Add node with weight ${weight}`)
+    announce(`Add node with weight ${weight}`)
     addNodeBST(getRoot(), weight);
   } else if (weight < 0){
-    display(`Delete node with weight ${-weight}`)
+    announce(`Delete node with weight ${-weight}`)
     deleteNodeBST(getRoot(), -weight);  
   } else {
     running = false; 
   }
 }
 
-display("The tree is done; the algorithm is finished");
+announce("The tree is done; the algorithm is finished");

@@ -58,7 +58,7 @@ step(() => {
 
     for ( const edge of getEdges() ) {
         if ( ! hasWeight(edge) ) {
-            display("edge ${edge} has no weight, setting to 1, Euclidian distance does not work ***")
+            announce(`Edge ${edge} has no weight. Using 1.`)
             setWeight(edge, 1)
         }
     }
@@ -77,6 +77,9 @@ let total_weight = 0
 
 while ( PQsize() > 0 ) {
     const current_node = removeMin()
+    if (current_node === null) {
+        break;
+    }
     inTree[current_node] = true
     print(current_node)
     step(() => {
@@ -86,7 +89,7 @@ while ( PQsize() > 0 ) {
             color(predecessorEdge[current_node], "blue")
             setEdgeWidth(predecessorEdge[current_node], 6)
             total_weight += weight(predecessorEdge[current_node])
-            display(`added edge ${predecessorEdge[current_node]}, total_weight = ${total_weight}`)
+            announce(`added edge ${predecessorEdge[current_node]}, total_weight = ${total_weight}`)
         }
     })
 
@@ -116,4 +119,4 @@ while ( PQsize() > 0 ) {
         }
     }
 }
-display(`Done: MST with weight ${total_weight} found for component reachable from start node`)
+announce(`Done: MST with weight ${total_weight} found for component reachable from start node`)

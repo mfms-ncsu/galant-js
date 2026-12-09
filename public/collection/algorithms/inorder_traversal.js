@@ -17,7 +17,7 @@ step(() => {
   clearEdgeColors();
 
   start = promptNode("Enter start node:");
-  display(`Starting at node '${start}'`);
+  announce(`Starting at node '${start}'`);
 });
 
 // Recursivly goes through the tree
@@ -37,7 +37,7 @@ function inOrder(node) {
     color(node, "red");
     traversal = traversal + node + " ";
     // Lists the order the nodes have been traversed in
-    display(`Traversal: ${traversal}`);
+    announce(`Traversal: ${traversal}`);
   });
 
   // Finally visit the right child
@@ -48,4 +48,4 @@ function inOrder(node) {
 inOrder(start);
 
 // Outputs the final traversal after algorithm is finished
-display(`Algorithm finished: Final traversal: ${traversal}`);
+announce(`Algorithm finished: Final traversal: ${traversal}`);
