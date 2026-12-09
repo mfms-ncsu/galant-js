@@ -20,7 +20,7 @@ export const graphTabsAtom = atomWithStorage('graphTabs', []);
 export const algorithmTabsAtom = atomWithStorage('algorithmTabs', []);
 
 /** whether or not speech is enabled, i.e., text will be spoken */
-export const speechEnabledAtom = atom(true);
+export const speechEnabledAtom = atom(false);
 /**  Whether the graph exploration is enabled */
 export const gskModeAtom = atomWithStorage('gskMode', false);
 /** The node user is currently exploring */

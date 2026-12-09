@@ -11,7 +11,7 @@ const store = getDefaultStore();
 
 // Follow the user's setting without saving temporary changes made during revert.
 store.sub(speechEnabledAtom, () => setSpeech(store.get(speechEnabledAtom)));
-setSpeech(store.get(speechEnabledAtom));
+// setSpeech(store.get(speechEnabledAtom));
 store.sub(speechSpeedAtom, () => setRate(store.get(speechSpeedAtom)));
 setRate(store.get(speechSpeedAtom));
 
@@ -27,8 +27,8 @@ function setSpeech(toSpeak) {
 /**
  * @todo this should have a different name, e.g., speechOn
  */
-function spoken() {
-    console.log(`in spoken() spoken is ${speech.enabled}`)
+function speechIsOn() {
+    console.log(`in speechIsOn() spoken is ${speech.enabled}`)
     return speech.enabled;
 }
 
@@ -44,14 +44,14 @@ function setRate(rate) {
 }
 
 function speakText(text) {
-    if (spoken()) speech.speak(text);
+    if (speechIsOn()) speech.speak(text);
 }
 
 /**
  * Cancels current speech and starts new text when narration is enabled.
  */
 function interruptAndSpeak(text) {
-    if (spoken()) speech.interruptAndSpeak(text);
+    if (speechIsOn()) speech.interruptAndSpeak(text);
 }
 
 /**
@@ -68,7 +68,7 @@ function cancelSpeech() {
  */
 function announceSpeechState() {
     cancelSpeech();
-    if (spoken()) {
+    if (speechIsOn()) {
         speech.speak("Speech on");
     } else {
         speech.speak("Speech off");
@@ -94,7 +94,7 @@ function announceGskState(enabled) {
 }
 
 const SpeechInterface = {
-    spoken,
+    speechIsOn,
     setSpeech,
     speakText,
     interruptAndSpeak,

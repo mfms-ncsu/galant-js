@@ -269,9 +269,7 @@ function onMessage(algorithm, message) {
             break;
         case "speak":
             // speak works only in the forward direction
-            if (SpeechInterface.spoken()) {
-                SpeechInterface.speakText(message.text);
-            }
+            SpeechInterface.speakText(message.text);
             break;
        case "gskNodeSelected":
             // the following line is needed to alert the gskExplorer that something has changed; not clear why

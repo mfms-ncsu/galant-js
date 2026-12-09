@@ -138,7 +138,7 @@ export default function HelpPopover() {
 
                 <div className="fixed inset-0 flex items-center justify-center overflow-y-auto p-4">
                     <Dialog.Panel 
-                        data-focus-introduction="Welcome to Help. Use up and down arrows to move between sections." 
+                        data-focus-introduction="Welcome to User Instructions. Use up and down arrows to move between sections." 
                         className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-2xl bg-white shadow-xl dark:bg-gray-900 dark:text-gray-100">
                         <div className="flex items-center justify-between border-b px-6 py-4">
                             <div>
