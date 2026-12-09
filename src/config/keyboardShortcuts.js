@@ -19,6 +19,7 @@ const keyboardShortcuts = {
     openNodeSettings: { key: "n" },
     openEdgeSettings: { key: "e" },
     openLayoutSettings: null,
+    openPreferences: { key: "p" },
     toggleSpeech: { key: "v" },
     toggleGskMode: { key: "g", shift: true },
     increaseSpeechSpeed: { key: "+", shift: true, repeat: true },
