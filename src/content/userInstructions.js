@@ -6,9 +6,9 @@ export const helpSections = [
         id: "overview",
         title: "Getting started",
         paragraphs: [
-            "Galant lets you load a graph and follow an algorithm one step at a time. Speech starts off. Press V to turn it on or off.",
+            "Galant lets you load a graph and follow an algorithm one step at a time. Press 'v' to turn speech on or off.",
             "Use Tab and Shift+Tab to move between controls. Press Enter or Space to activate a button.",
-            "In Help, use Up and Down to move between sections. With the instructions focused, press Space to hear the section again. Shift+Up and Shift+Down change speech speed. H or Escape closes Help.",
+            "Use Up and Down arrows to move between sections in the instructions. Press Space to hear the section again. Plus and minus speed up or slow down speech speed. Hit H or Escape to close instructions.",
         ],
     },
     {
@@ -24,7 +24,7 @@ export const helpSections = [
         id: "run-algorithm",
         title: "Run an algorithm",
         paragraphs: [
-            "In the main window, Right steps forward and Left steps back. You can also click the arrows below the graph. Moving to another step stops the previous narration.",
+            "In the main window, Right arrow steps forward and Left arrow steps back. You can also click the arrows below the graph. Moving to another step stops the previous narration.",
             "Press semicolon to restart, X to export the current graph, or Q to exit. Load another algorithm to reuse the graph. Loading a different graph starts the selected algorithm again.",
         ],
     },
@@ -33,29 +33,29 @@ export const helpSections = [
         title: "Explore with the keyboard",
         paragraphs: [
             "Press Shift+G to switch graph exploration mode on or off. The mode change is spoken even when ordinary speech is off.",
-            "In exploration mode, use up and down arrows select a connection. A right arrow follows the connection to its other endpoint and a left arrow returns you to the previous node. Use the space key to repeat the description of the current node. Escape stops narration.",
-            "Starting an algorithm returns you to default mode. In default mode, Up and Down adjust speech speed.",
+            "In exploration mode, use up and down arrows select an edge incident on current node. A right arrow follows the edge to its other endpoint and a left arrow returns you to the previous node. Use the space key to repeat the description of the current node. Escape stops narration.",
+            "Exploration is turned off when an algorithm is started.",
         ],
     },
     {
         id: "preferences",
         title: "Preferences and graph editing",
         paragraphs: [
-            "Open User Preferences to change speech, speed, graph appearance, or editor settings. Tab through the settings and choose Done to close.",
-            "Use Layout to fit or arrange the graph. Press N for node settings or E for edge settings. In edit mode, Z undoes a change, Y redoes it, and R reverts the graph.",
+            "Hit 'p' or the Preferences button to specify preferences such as speech speed, graph appearance, or editor settings. Tab through the settings and hit Return or Done to close.",
+            "Use Layout to fit or arrange the graph. Press N for node settings or E for edge settings. In edit mode, Z undoes a change, Y redoes it, and R reverts, undoes all changes.",
             "Press S to copy graph edits to the graph editor. Use Ctrl+Shift+S in an editor to download its file.",
         ],
     },
     {
-        id: "algorithm-output",
-        title: "Writing algorithm messages",
+        id: "more-information",
+        title: "More Information",
         paragraphs: [
-            "Use display(text) for the banner, speak(text) for audio, and announce(text) for both. Narration plays when speech is on.",
-            "Use description(text) for an introduction. It pauses the algorithm until you choose Continue or press Escape.",
+            "A User Guide document at tinyurl.com/galant-user-instructions has instructions for creating and editing graphs and algorithms, among other details.",
         ],
     },
 ];
 
+// This is the displayed title; the spoken title is in HelpPopover.js
 export const helpTitle = "Galant User Instructions";
 
 /**

@@ -256,16 +256,6 @@ function display(message) {
 }
 
 /**
- * @returns true iff speech is turned on
- * does not work; not clear why
- * and probably not useful
- */
-// function speechOn() {
-//     console.log(`speechOn in Thread is ${SpeechInterface.spoken()}`)
-//     return SpeechInterface.spoken()
-// }
-
-/**
  * Speaks text without changing the banner.
  * The main window checks whether speech is enabled.
  * @param {string} message Text to speak.

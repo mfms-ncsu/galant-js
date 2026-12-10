@@ -1050,7 +1050,7 @@ function redo(graph, changeManager) {
           case "setBannerText":
             console.log(`redoing setBannerText, text = "${change.current.text}", previous = "${change.previous.text}"`);
             draft.banner.text = change.current.text;
-            if (change.current.shouldSpeak && SpeechInterface.spoken()) {// Speak announce() messages during redo, but keep display() silent.
+            if (change.current.shouldSpeak && SpeechInterface.speechIsOn()) {// Speak announce() messages during redo, but keep display() silent.
               SpeechInterface.speakText(`${change.current.text}`)
             }
             break
@@ -1074,7 +1074,7 @@ function redo(graph, changeManager) {
 
 function revert(graph, changeManager) {
   // annoying to speak all the undo's
-  let speechFlag = SpeechInterface.spoken();
+  let speechFlag = SpeechInterface.speechIsOn();
   SpeechInterface.setSpeech(false);
   while (changeManager.index > 0) {
     [graph, changeManager] = undo(graph, changeManager);
@@ -1516,16 +1516,6 @@ function setBannerText(graph, changeManager, text, shouldSpeak = false) {
     draft.banner.text = text;
   });
 
-  // ** Oddly, the following gives an undefined error for SpeechSynthesisUtterance
-
-  // if ( spoken() ) {
-  //   console.log("ready to speak", text)
-  //   const utterance = new SpeechSynthesisUtterance(text);
-  //   window.speechSynthesis.speak(utterance);
-  //   console.log("spoken")
-  // }
-
-
   // Add the change object to the changeManager
   const newChangeManager = recordChange(changeManager, [
     new ChangeObject(
@@ -1873,7 +1863,7 @@ function undo(graph, changeManager) {
             draft.banner.text = change.previous.text;
             // does nothing - have to yield to the thread running the algorithm
             // Keep display() silent when undoing a banner change.
-            if (change.current.shouldSpeak && SpeechInterface.spoken()) {
+            if (change.current.shouldSpeak && SpeechInterface.speechIsOn()) {
               SpeechInterface.speakText(`undoing ${change.current.text}`)
             }
             break

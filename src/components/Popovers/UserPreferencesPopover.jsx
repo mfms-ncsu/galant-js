@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import PreferenceButton from "components/Buttons/PreferenceButton";
-import shortcuts, {matchesShortcut} from 'config/keyboardShortcuts';
+import shortcuts, {matchesShortcut, shortcutHint} from 'config/keyboardShortcuts';
 import { useAtom } from 'jotai';
 import { Dialog, Switch } from '@headlessui/react';
 import {
@@ -246,8 +246,8 @@ export default function UserPreferencesPopover() {
 
     return (
         <>
-            <PreferenceButton onClick={() => setIsOpen(true)}>
-                User Preferences
+            <PreferenceButton onClick={() => setIsOpen(true)} shortcut={shortcuts.openPreferences} callback={() => setIsOpen(true)}>
+                Preferences{shortcutHint(shortcuts.openPreferences)}
             </PreferenceButton>
 
             <Dialog

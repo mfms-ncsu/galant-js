@@ -71,7 +71,7 @@ export default function HelpPopover() {
         const firstOpen = !announcedOpen.current;
         announcedOpen.current = true;
 
-        if (!firstOpen && SpeechInterface.spoken()) {
+        if (!firstOpen && SpeechInterface.speechIsOn()) {
             SpeechInterface.interruptAndSpeak(speakHelpSection(activeIndex));
         }
         sectionRefs.current[activeIndex]?.scrollIntoView({
@@ -113,7 +113,7 @@ export default function HelpPopover() {
                 }
                 event.preventDefault();
                 event.stopPropagation();
-                if (SpeechInterface.spoken()) {
+                if (SpeechInterface.speechIsOn()) {
                     SpeechInterface.interruptAndSpeak(speakHelpSection(activeIndex));
                 }
             } else if (matchesShortcut(event, shortcuts.helpClose)) {
