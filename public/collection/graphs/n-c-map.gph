@@ -1,5 +1,5 @@
-c A map of North Carolina with edges representing distances between cities
-c Current Algorithm: No Algorithm Running
+c A map of North Carolina.
+c Edge weights are distances between cities in miles
 
 n Asheville 0 50 
 n Hickory 100 50 

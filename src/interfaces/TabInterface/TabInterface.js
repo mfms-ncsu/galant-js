@@ -97,8 +97,6 @@ function getSelectedTab(tabs) {
     return tabs.find((tab) => tab.selected);
 }
 
-
-
 /**
  ***********
  * SETTERS *
@@ -114,23 +112,31 @@ function getSelectedTab(tabs) {
 function addTab(tabs, data) {
     // Ensure the tab has a unique name
     // @todo fix this so that we simply load new content rather than creating another tab
-    let updatedName = data.name;
-    let count = 1;
-    while (getTabByName(tabs, updatedName)) {
-        updatedName = data.name + count;
-        count++;
-    }
+    // let updatedName = data.name;
+    // let count = 1;
+    // while (getTabByName(tabs, updatedName)) {
+    //     updatedName = data.name + count;
+    //     count++;
+    // }
 
     let myContent = data.content;
-    // Create the new tab and make it selected
-    const tab = { name: updatedName, content: myContent || '', selected: true };
 
+    let myTab = getTabByName(tabs, data.name);
+    const previousTab = getSelectedTab(tabs);
+
+    // create a new tab if one by that name does not already exist
+    if ( ! myTab ) {
+        myTab = { name: data.name, content: myContent || '', selected: true };
+        // Add the new tab to the list
+        tabs.push(myTab);
+    }
+    // otherwise simply update the content
+    else {
+        myTab.content = myContent || '';
+        myTab.selected = true;
+    }
     // Deselect the previously selected tab
-    const prev = getSelectedTab(tabs);
-    if (prev) prev.selected = false;
-
-    // Add the new tab to the list
-    tabs.push(tab);
+    if ( previousTab && previousTab !== myTab ) previousTab.selected = false;
 
     return [...tabs];
 }

@@ -14,9 +14,8 @@ function initDisjointSets() {
 
 function findSet(node) {
     print(`-> findSet, node = ${node}, parent = ${parent[node]}`)
-    if ( node != parent[node] ) {
-        parent[node] = findSet(parent[node])
-    }
+    if ( parent[node] === node ) return node;
+    parent[node] = findSet(parent[node])
     print(`<- findSet, node = ${node}, parent = ${parent[node]}`)
     return parent[node]
 }
@@ -24,25 +23,38 @@ function findSet(node) {
 /**
  * Invariants
  * 1. node_1 and node_2 are roots of their trees
- * 2. next[node_i] is a leaf in the tree rooted at node_i
+ * 2. the next pointers describe a cycle that includes all nodes of the current tree
  * After linking:
- *  node_1 -> node_2 and next[node_2] -> next[node_1]
- * To find all nodes of a set, follow next pointers
- *  if current pointer is null, follow parent pointers until parent == parent
- *   then continue with next pointers
- *  stop when initial node is encountered
+ *  node_1 -> node_2, next[node_2] -> next[node_1] and next[node_1] -> (old next[node_2])
  */
 function link(node_1, node_2) {
     print(`-> link ${node_1} ${node_2}`)
+    let leaf_1 = next[node_1]
+    let leaf_2 = next[node_2]
+    next[node_2] = leaf_1
+    next[node_1] = leaf_2
     parent[node_1] = node_2
-    leaf_1 = next[node_1]
-    leaf_2 = next[node_2]
-    next[leaf_2] = leaf_1
-    print(`<- link ${node_1} ${node_2} ${parent[node_1]}`)
+    print(`<- link ${parent[node_1]} ${parent[node_2]} ${leaf_1} ${leaf_2} ${next[node_1]} ${next[node_2]}`)
 }
 
 function union(node_1, node_2) {
     link(findSet(node_1), findSet(node_2))
+}
+
+/**
+ * @return a list of all nodes currently in the same component as the_node
+ */
+function list_all(the_node) {
+    let component_list = []
+    let current = the_node
+    // exit the loop when we get back to start using break
+    while ( true ) {
+        print(`top of loop, current = ${current}`)
+        component_list.push(current)
+        current = next[current]
+        if ( current === the_node ) break
+    }
+    return component_list
 }
 
 description(
@@ -101,6 +113,7 @@ for ( const edge of edgeList ) {
             numForestEdges++
             union(s, t)
             speak(`edge between ${s} and ${t} added.`)
+            speak("nodes " + list_all(s) + " are now connected")
             announce(`current network has weight ${totalWeight}`)
         }
         setShape(s, "ellipse")

@@ -304,7 +304,7 @@ function clearDisplay() {
 
 function print(message) {
     if (stepDepth === 0) { postMessage({ action: "step" }) }
-    postMessage({ action: "print", message: message });
+    postMessage({ action: "print", message: "*** " + message });
 }
 
 function setDirected(isDirected) {
