@@ -18,7 +18,8 @@ function editorIntroMessage(type) {
     let introString = "Welcome to the ";
     introString += type;
     introString += " editor.";
-    introString += " Control-Shift-L to load current algorithm."
+    introString += " Control-Shift-L to load current "
+    introString += type;
     introString += " Control-Shift-E to browse examples."
     // @todo add instructions about the other options?
     // probably not, since they're for advanced users

@@ -1,0 +1,35 @@
+c A map of some major cities of the United States.
+c City names have dashes between words. For example, Los-dash-Angeles.
+c Edge weights are roughly hundreds of miles as the crow flies.
+c Current Algorithm: No Algorithm Running
+
+n Los-Angeles 1 13 
+n Las-Vegas 6 10 
+n Salt-Lake-City 8 5 
+n Denver 14 6 
+n Chicago 29 4 
+n Dallas 23 14 
+n New-York 41 3 
+n Atlanta 36 12 
+n Miami 42 18 
+
+e Los-Angeles Las-Vegas 3 
+e Los-Angeles Salt-Lake-City 5 
+e Los-Angeles Chicago 15
+e Los-Angeles Dallas 11
+e Las-Vegas Denver 4
+e Las-Vegas Salt-Lake-City 3
+e Las-Vegas Dallas 9
+e Salt-Lake-City Denver 3
+e Denver Chicago 8
+e Denver Dallas 6
+e Denver Atlanta 11
+e Chicago Atlanta 5
+e Chicago New-York 6
+e Dallas Chicago 6
+e Dallas Atlanta 7
+e Dallas Miami 10
+e Dallas New-York 11
+e New-York Miami 8
+e Atlanta Miami 4
+e Atlanta New-York 5

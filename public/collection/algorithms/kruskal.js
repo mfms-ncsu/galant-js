@@ -3,10 +3,12 @@
  */
 
 let parent = {}     // parent pointers for disjoint set structure
+let next = {}       // next node in a chain that can be used to find all nodes in a set
 
 function initDisjointSets() {
     for ( const node of getNodes() ) {
         parent[node] = node
+        next[node] = node
     }
 }
 
@@ -19,15 +21,36 @@ function findSet(node) {
     return parent[node]
 }
 
+/**
+ * Invariants
+ * 1. node_1 and node_2 are roots of their trees
+ * 2. next[node_i] is a leaf in the tree rooted at node_i
+ * After linking:
+ *  node_1 -> node_2 and next[node_2] -> next[node_1]
+ * To find all nodes of a set, follow next pointers
+ *  if current pointer is null, follow parent pointers until parent == parent
+ *   then continue with next pointers
+ *  stop when initial node is encountered
+ */
 function link(node_1, node_2) {
     print(`-> link ${node_1} ${node_2}`)
     parent[node_1] = node_2
+    leaf_1 = next[node_1]
+    leaf_2 = next[node_2]
+    next[leaf_2] = leaf_1
     print(`<- link ${node_1} ${node_2} ${parent[node_1]}`)
 }
 
 function union(node_1, node_2) {
     link(findSet(node_1), findSet(node_2))
 }
+
+description(
+    "Kruskal's algorithm finds a minimum cost network that connects all nodes of the graph.\n"
+    + "It is greedy in the sense that it always chooses the lowest cost edge among those not yet considered.\n"
+    + "The algorithm also keeps track of which sets of nodes are already connected to each other.\n"
+    + "If the endpoints of an edge under consideration are already connected, the edge is not chosen."
+)
 
 step(() => {
     clearNodeMarks();
@@ -58,6 +81,7 @@ for ( const edge of edgeList ) {
     const s = source(edge)
     const t = target(edge)
     step(() => {
+        speak(`considering edge between ${s} and ${t}`)
         color(edge, "red")
         setShape(s, "star")
         setShape(t, "star")
@@ -68,7 +92,7 @@ for ( const edge of edgeList ) {
         if ( findSet(s) == findSet(t) ) {
             color(edge, "yellow")
             hideEdgeWeight(edge)
-            display(`endpoints ${s} and ${t} are already connected`)
+            announce(`nodes ${s} and ${t} are already connected`)
         }
         else {
             color(edge, "blue")
@@ -76,7 +100,8 @@ for ( const edge of edgeList ) {
             totalWeight += weight(edge)
             numForestEdges++
             union(s, t)
-            display(`current forest has weight ${totalWeight}`)
+            speak(`edge between ${s} and ${t} added.`)
+            announce(`current network has weight ${totalWeight}`)
         }
         setShape(s, "ellipse")
         setShape(t, "ellipse")
@@ -85,4 +110,4 @@ for ( const edge of edgeList ) {
     })
     if ( numForestEdges == numNodes - 1 ) break
 }
-display(`--- Done, totalWeight = ${totalWeight}`)
+announce(`All nodes are connected, total weight = ${totalWeight}`)
