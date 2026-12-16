@@ -283,7 +283,7 @@ function announce(message) {
 
     postMessage({ action: "setBannerText", text: message, shouldSpeak: true });// Send the banner text and speech flag to the main window
     postMessage({ action: "speak", text: message });// Speak the message during its first execution
-    waitIfNeeded();// Wait if execution needs to pause
+    waitIfNeeded(); // Wait if execution needs to pause
 }
 
 /**

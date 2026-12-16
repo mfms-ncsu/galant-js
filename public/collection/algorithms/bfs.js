@@ -6,11 +6,20 @@ let queue = [];
 // Number of steps taken
 let time = 0;
 
+description(
+    "Breadthfirst search determines the number of hops from a given start node to every other node.\n"
+    + "The number of hops is also the degree of separation.\n"
+    + "When a node is visited, all of its unvisited neighbors are added to a queue\n"
+    + "and their number of hops is one more than that of the node.\n"
+    + "Nodes are visited in order of appearance in the queue."
+)
+
 // Adds a node to the queue
 function queueNode(node, weight) {
     queue.push(node);
     step(() => {
-        display(`queueing node ${node}, queue = [${queue}]`)
+        announce(`Queueing node ${node}, queue is ${queue.length > 0 ? queue : "empty"}.`
+            + ` Node ${node} is ${weight} ${weight !== 1 ? "hops" : "hop"} from the start.`)
         highlight(node);
         setWeight(node, weight);
         label(node, "#" + time++);
@@ -29,36 +38,33 @@ step(() => { // Initialize with start node
 
     const start = promptNode("Enter start node:");
     queueNode(start, 0);
-    print(`Starting at node '${start}'`);
 });
 
 while ( queue.length > 0 ) {
     const current = queue.shift();
     step(() => { // Visit node
-        display(`visiting node ${current}, queue = [${queue}]`)
-        display("Queue: " + queue);
+        announce(`visiting node ${current}, queue is ${queue.length > 0 ? queue : "empty"}.`)
         mark(current);
     });
     
     for ( const edge of outgoing(current) ) {
         const next = other(current, edge);
-
-// !!! avoid steps within steps
-//        step(() => { // Check outgoing edges
-            print(`Checking edge '${edge}'`);
-            if ( ! hasColor(edge) ) { // never seen this edge, only relevant for undirected
-                if ( highlighted(next) ) { // already visited node
+        announce(`considering edge from ${current} to ${next}`)
+        if ( ! hasColor(edge) ) { // never seen this edge, only relevant for undirected
+            if ( highlighted(next) ) { // already visited node
+                step(() => {
                     color(edge, "red");
-                }
-                else { // have not visited node
-                    queueNode(next, weight(current) + 1);
-                    step(() => {
-                        color(edge, "blue");
-                        highlight(edge)
-                    })
-                }
+                    announce(`node ${next} has already been seen`)
+                })
             }
-//        });
+            else { // have not visited node
+                step(() => {
+                    queueNode(next, weight(current) + 1);
+                    color(edge, "blue");
+                    highlight(edge)
+                })
+            }
+        }
     }
 }
-display("Algorithm finished: all reachable nodes have been visited")
+announce("Algorithm finished: all reachable nodes have been visited")
