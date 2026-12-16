@@ -42,8 +42,10 @@ export const helpSections = [
         title: "Preferences and graph editing",
         paragraphs: [
             "Hit 'p' or the Preferences button to specify preferences such as speech speed, graph appearance, or editor settings. Tab through the settings and hit Return or Done to close.",
-            "Use Layout to fit or arrange the graph. Press N for node settings or E for edge settings. In edit mode, Z undoes a change, Y redoes it, and R reverts, undoes all changes.",
-            "Press S to copy graph edits to the graph editor. Use Ctrl+Shift+S in an editor to download its file.",
+            "Use Layout to fit or arrange the graph. Press 'n' for node settings or 'e' for edge settings.",
+            "Shortcut 'd' toggles directness of edges",
+             "In edit mode, 'z' undoes a change, 'y' redoes it, and 'r' reverts, undoes all changes.",
+            "Press 's' to copy graph edits to the graph editor. Use Ctrl+Shift+S in an editor to download its file.",
         ],
     },
     {

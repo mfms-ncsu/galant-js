@@ -53,6 +53,7 @@ const keyboardShortcuts = {
 
     // These shortcuts apply to the focused control.
     submitPrompt: [{ key: "Enter", allowInInput: true }, { key: "ArrowRight", allowInInput: true }],
+    escapePrompt: { key: "Escape" },
     finishNodeEdit: { key: "Enter", allowInInput: true },
     finishEdgeEdit: { key: "Enter", allowInInput: true },
     renameTab: { key: "Enter", allowInInput: true },

@@ -18,8 +18,9 @@ e Winston-Salem Charlotte 75
 e Winston-Salem Greensboro 33 
 e Greensboro Durham 53 
 e Raleigh Durham 40 
-e Raleigh Fayettville 78 
+e Fayettville Raleigh 78 
 e Raleigh Wilmington 114 
-e Charlotte Greensboro 86 
+e Greensboro Charlotte 86 
 e Charlotte Fayettville 169 
-e Fayettville Wilmington 105 
+e Fayettville Wilmington 105
+e Fayettville Greensboro 93

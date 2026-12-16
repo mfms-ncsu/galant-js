@@ -29,6 +29,13 @@ export default function InputPrompt({prompt, callback, promptRef}) {
             event.preventDefault();
             callback(inputValue);
         }
+        // if ( matchesShortcut(event, shortcuts.escapePrompt) ) {
+        //     SpeechInterface.speakText("escaped prompt");
+        //     store.set(promptSpokenAtom, false);
+        //     event.preventDefault();
+        //     callback(null);
+        //     window.close();
+        // }
     }
 
     return (

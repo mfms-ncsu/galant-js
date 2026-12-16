@@ -90,6 +90,10 @@ nodePQ[start_node] = 0
 
 while ( PQsize() > 0 ) {
     const current_node = removeMin()
+    if ( current_node === null ) {
+        announce("There are unreachable nodes: " + Object.keys(nodePQ))
+        break
+    }
     step(() => {
         announce(`node ${current_node} is closest to the start, distance is ${weight(current_node)}`)
     })

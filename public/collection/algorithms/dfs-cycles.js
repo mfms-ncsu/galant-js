@@ -12,7 +12,10 @@ let time = 1;
 description(
     "Depthfirst search explores a graph, traversing each path as far as possible without repetition.\n"
     + "When a dead end is reached, depth-first search backtracks until it finds an alternate path.\n"
-    + "Depthfirst search has many applications: the simplest of these is finding cycles in a graph."
+    + "Time stamps for the start and end of each node visit are indicated in node labels\n"
+    + " and are used to determine the type of each edge.\n"
+    + "Depthfirst search has many applications: the simplest of these is finding cycles in a graph.\n"
+    + "If the graph is directed, the cycle must follow edge directions."
 )
 
 /**
