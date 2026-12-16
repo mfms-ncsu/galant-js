@@ -105,8 +105,10 @@ function getSelectedTab(tabs) {
 
 /**
  * Adds a new tab to the tabs list state.
- * @param {Tab[]} tabs Existing tabs
- * @param {Tab} data New tab data
+ * If a tab with the same name already exists, no new tab is created.
+ *  Instead, the content is updated.
+ * @param {Tab[]} tabs Existing list of tabs
+ * @param {Tab} data Tab data to be added, with fields for name and content.
  * @returns Updated tab list
  */
 function addTab(tabs, data) {

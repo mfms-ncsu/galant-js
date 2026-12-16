@@ -24,6 +24,8 @@ const keyboardShortcuts = {
     toggleGskMode: { key: "g", shift: true },
     increaseSpeechSpeed: { key: "+", shift: true, repeat: true },
     decreaseSpeechSpeed: { key: "-", repeat: true },
+    // circumvent popovers
+    toggleDirected: { key: "d" },
 
     // Animation navigation
     stepBack: { key: "ArrowLeft", repeat: true },

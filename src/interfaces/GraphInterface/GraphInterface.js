@@ -1204,7 +1204,7 @@ function setEdgeAttributeAll(graph, changeManager, name, value) {
 /**
  * Sets a new value for isDirected within the graph.
  * @param {Graph} graph Graph on which to operate
- * @param {Boolean} isDirected Flag for whether the graph is directed
+ * @param {Boolean} isDirected Flag for whether the graph is to be directed
  * @returns Updated graph object
  */
 function setDirected(graph, isDirected) {
@@ -1213,6 +1213,13 @@ function setDirected(graph, isDirected) {
     draft.isDirected = isDirected;
   });
   return newGraph;
+}
+
+/**
+ * @returns true iff the graph is directed
+ */
+function isDirected(graph) {
+  return graph.isDirected;
 }
 
 function setWeightsInside(graph, weightsInside) {
@@ -1925,6 +1932,7 @@ const GraphInterface = {
   setEdgeAttribute,
   setEdgeAttributeAll,
   setDirected,
+  isDirected,
   setNodeAttribute,
   setNodeAttributeAll,
   setNodePosition,

@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 import shortcuts, { matchesShortcut, shortcutHint, setShortcutMode, getShortcutMode } from "config/keyboardShortcuts";
+import GraphInterface from "interfaces/GraphInterface/GraphInterface";
+import { graphAtom } from 'states/_atoms/atoms';
 import SpeechInterface from "interfaces/SpeechInterface/SpeechInterface";
 import EditorButton from "components/Buttons/EditorButton";
 import ControlSettingsPopover from "components/Popovers/ControlSettingsPopover"
@@ -64,6 +66,7 @@ function openAlgorithmEditor() {
  */
 export default function Header() {
     const [gskMode, setGskMode] = useAtom(gskModeAtom);
+    const [graph, setGraph] = useAtom(graphAtom);
 
     // Keep keyboard mode synchronized with the saved setting.
     useEffect(() => {
@@ -89,6 +92,18 @@ export default function Header() {
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [gskMode, setGskMode]);
+
+    // Keyboard shortcuts for various settings that are also in popovers:
+    //  NodeSettingsPopover, EdgeSettingsPopover and ControlSettingsPopover
+    useEffect(() => {
+        function onKeyDown(event) {
+            if ( matchesShortcut(event, shortcuts.toggleDirected) ) {
+                setGraph(GraphInterface.setDirected(graph, ! GraphInterface.isDirected(graph)))
+            }
+        }
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [graph, setGraph])
 
     useEffect(() => {
         return () => setShortcutMode("default");
