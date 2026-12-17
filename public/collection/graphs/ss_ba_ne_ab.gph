@@ -1,5 +1,5 @@
-c DFA for strings that contain ba as a substring and do not end in ab
-c start state is 0, F = {4,6}
+c A DFA for strings that contain b a as a substring and do not end in a b.
+c The start state is 0, final states are 4 and 6.
 g 7 14
 
 n 0 1 1 

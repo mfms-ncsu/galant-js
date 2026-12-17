@@ -1,14 +1,14 @@
-c a randomly generated graph with 10 nodes and 25 edges
-n 1 766 320 1
-n 2 768 176 1
-n 3 638 584 1
-n 4 385 381 1
-n 5 430 72 1
-n 6 253 137 1
-n 7 128 619 1
-n 8 442 294 1
-n 9 91 397 1
-n 10 414 490 1
+c A randomly generated graph with 10 nodes and 25 edges. Edge wrights are random as well.
+n 1 766 320
+n 2 768 176
+n 3 638 584
+n 4 385 381
+n 5 430 72
+n 6 253 137
+n 7 128 619
+n 8 442 294
+n 9 91 397
+n 10 414 490
 e 1 2 21
 e 3 1 42
 e 2 4 63

@@ -1,7 +1,5 @@
 c Nodes are names of animals.
 c An edge from one animal to another means that the former ends with a letter that the latter begins with.
-c Current Algorithm: No Algorithm Running
-c Current Algorithm: No Algorithm Running
 
 n ant 23 21 
 n cat 17 2 

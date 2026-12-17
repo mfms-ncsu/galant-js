@@ -1,5 +1,4 @@
-c a graph for testing sonification of depth-first search: start at node alpha
-c Current Algorithm: No Algorithm Running
+c A simple graph for testing sonification of depth-first search: start at node alpha.
 
 n alpha 3 1 
 n beta 1 2 

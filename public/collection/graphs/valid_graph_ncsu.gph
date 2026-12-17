@@ -1,4 +1,5 @@
-c A graph in the shape of the NCSU logo
+c A graph in the shape of the NCSU logo.
+c Nodes are appropriately colored.
 n a 10 0 color:black
 n b 20 0 color:black
 n c 6 4 color:black

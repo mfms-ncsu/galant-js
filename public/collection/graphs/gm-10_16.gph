@@ -1,5 +1,4 @@
-c random geometric graph: 10 vertices, 21 (desired) edges, seed = 1
-c 16 actual edges
+c A random geometric graph with 10 vertices, 16 edges.
 g 10 16
 
 n 1 46 46 

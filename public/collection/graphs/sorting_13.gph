@@ -1,4 +1,4 @@
-c another sorting graph with 13 vertices
+c A sorting graph with 13 items, arranged randomly.
 g 13 0
 n 0 0 1 35
 n 1 1 1 4

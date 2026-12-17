@@ -1,4 +1,4 @@
-c This a DFA based on the Hopcroft and Ullman 1979 text, Figure 2.29(b)
+c This a finite automaton based on the Hopcroft and Ullman 1979 text, Figure 2.29(b).
 g 4 8
 n 0 1 1
 n 1 2 2

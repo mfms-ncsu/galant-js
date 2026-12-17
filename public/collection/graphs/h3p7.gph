@@ -1,5 +1,6 @@
-c DFA from Sipser text, Homework 3, problem 7
-c start at 0; if F = {3}, language = {odd # of a's, ends with b}
+c A finite automaton from the Sipser text, Homework 3, problem 7 in the third edition.
+c Start at 0; if the final state is 3, the language is
+c strings with an odd number of a's that end with b.
 g 4 8
 n 0 1 1
 n 1 2 1

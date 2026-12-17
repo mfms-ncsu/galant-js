@@ -1,7 +1,6 @@
 c A map of some major cities of the United States.
 c City names have dashes between words. For example, Los-dash-Angeles.
 c Edge weights are roughly hundreds of miles as the crow flies.
-c Current Algorithm: No Algorithm Running
 
 n Los-Angeles 1 13 
 n Las-Vegas 6 10 

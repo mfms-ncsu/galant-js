@@ -150,14 +150,13 @@ function prompt(message, error = "") {
 function promptFrom(message, list, error) {
     if (list.length === 0) throw new Error("Cannot prompt when no valid options exist.");
     if ( error === null || error === undefined || error === "" ) {
-         error = "is not a valid value; must enter a value from " + list;
+         error = " is not a valid value";
     }
     let promptResult = prompt(message);
     while ( ! list.includes(promptResult) ) {
         console.log(`prompt attempt, result = ${promptResult}, error = ${error}`)
-        promptResult = prompt(message, promptResult + " " + error
-            + ", type '?' to pick random item."
-        );
+        promptResult = prompt(message, promptResult + error
+            + ", type '?' to pick a random item." +  " Otherwise, pick a value from " + list);
         if ( promptResult === '?' ) {
             const randomIndex = Math.floor(Math.random() * list.length);
             promptResult = list[randomIndex];

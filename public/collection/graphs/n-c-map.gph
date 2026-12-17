@@ -1,5 +1,5 @@
-c A map of North Carolina.
-c Edge weights are distances between cities in miles
+c A map of major cities in North Carolina.
+c Edge weights are distances between cities in miles.
 
 n Asheville 0 50 
 n Hickory 100 50 
