@@ -223,7 +223,7 @@ function getStyle(graph, appearance = defaultAppearance) {
                 "borderStyle": "solid",
                 "borderColor": appearance.text,
                 "backgroundOpacity": 1,
-                "shape": "ellipse",
+                "shape": "circle",
                 "textValign": "center",
                 "visibility": "visible",
                 "fontSize": `${graph.nodeSize / 2}px`,

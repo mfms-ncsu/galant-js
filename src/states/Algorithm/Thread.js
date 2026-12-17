@@ -153,8 +153,15 @@ function promptFrom(message, list, error) {
          error = "is not a valid value; must enter a value from " + list;
     }
     let promptResult = prompt(message);
-    while (!list.includes(promptResult)) {
-        promptResult = prompt(message, promptResult + " " + error);
+    while ( ! list.includes(promptResult) ) {
+        promptResult = prompt(message, promptResult + " " + error
+            + ", type '?' to pick random item."
+        );
+        if ( promptResult === '?' ) {
+            const randomIndex = Math.floor(Math.random() * list.length);
+            promptResult = list[randomIndex];
+            break;
+        }
     }
     return promptResult;
 }
