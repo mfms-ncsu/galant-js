@@ -70,8 +70,8 @@ step(() => {
     }
 })
 
-const start = promptNode("Enter starting node:", "invalid node");
-const destination = promptNode("Enter destination node:", "invalid node");
+const start = promptNode("Enter starting node:", " is an invalid node");
+const destination = promptNode("Enter destination node:", " is an invalid node");
 step(() => {
     color(start, START_COLOR)
     color(destination, END_COLOR)
@@ -102,13 +102,13 @@ while ( PQsize() > 0 ) {
         if ( predecessorEdge[current_node] ) {
             color(predecessorEdge[current_node], "blue")
             setEdgeWidth(predecessorEdge[current_node], 6)
-            announce(`node ${current_node} added
+            display(`node ${current_node} added
                      with predecessor ${other(current_node, predecessorEdge[current_node])}`)
         }
     })
 
     if ( current_node == destination ) {
-        announce(`destination ${current_node} reached`)
+        display(`destination ${current_node} reached`)
         destination_reached = true
         break
     }
@@ -125,7 +125,7 @@ while ( PQsize() > 0 ) {
                     color(predecessorEdge[next_node], "yellow")
                     color(edge, "green")
                     setEdgeWidth(edge, 4)
-                    announce(`relax ${edge} updated weight for ${next_node}`)
+                    display(`relax ${edge} updated weight for ${next_node}`)
                 }
                 else {
                     color(edge, "red")
@@ -141,5 +141,5 @@ while ( PQsize() > 0 ) {
     }
 }
 if ( ! destination_reached ) {
-        announce("All reachable nodes have been visited, but destination has not been found")
+        display("All reachable nodes have been visited, but destination has not been found")
 }

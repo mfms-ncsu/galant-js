@@ -155,7 +155,7 @@ function promptFrom(message, list, error) {
     let promptResult = prompt(message);
     while ( ! list.includes(promptResult) ) {
         console.log(`prompt attempt, result = ${promptResult}, error = ${error}`)
-        promptResult = prompt(message, promptResult + error
+        promptResult = prompt(message, promptResult + " " + error
             + ", type '?' to pick a random item." +  " Otherwise, pick a value from " + list);
         if ( promptResult === '?' ) {
             const randomIndex = Math.floor(Math.random() * list.length);
