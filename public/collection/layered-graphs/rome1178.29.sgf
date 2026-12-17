@@ -1,4 +1,4 @@
-c Another layered version of a Rome graph, has 5 layers
+c A layered version of a Rome graph, from graphs depicting postal routes in Rome. It has 5 layers.
 t rome1178.29_GKNV 33 34 5
 
 n 0 0 6 

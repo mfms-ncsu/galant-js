@@ -1,6 +1,6 @@
 r rb-example
-c used as a starting point for illustrating deletion in a red/black tree
-c in the Goodrich, Tamassia and Goldwasser data structures text
+c This tree is used as a starting point for illustrating deletion in a red/black tree
+c in the Goodrich, Tamassia and Goldwasser data structures text.
 
 n 1 0 0 3 color:pink label:1 borderColor:red
 n 3 0 0 5 color:pink label:3 borderColor:red

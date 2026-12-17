@@ -1,4 +1,4 @@
-c A small 4 layer example
+c A small layered graph with 20 nodes in 4 layers.
 t ex_20 20 36 4
 n 0 0 1
 n 1 0 0

@@ -1,6 +1,6 @@
 r unbalanced
-c an unbalanced, non-binary tree
-c nodes are sorted left to right by increasing weight
+c An unbalanced, non-binary tree.
+c Nodes are sorted left to right by increasing weight
 n 13 0 0 -96
 n 5 0 0 -96
 n 7 0 0 -77

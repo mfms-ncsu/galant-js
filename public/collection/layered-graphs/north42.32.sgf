@@ -1,4 +1,4 @@
-c One of hundreds of benchmark graphs used for comparing crossing minimization heuristics 
+c One of hundreds of benchmark graphs used for comparing crossing minimization heuristics. 
 t north42.32_GKNV 42 64 6
 n 0 0 0
 n 1 0 1
