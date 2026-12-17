@@ -25,6 +25,29 @@ import SpeechInterface from "interfaces/SpeechInterface/SpeechInterface";
 import shortcuts, { matchesShortcut } from "config/keyboardShortcuts";
 
 /**
+ * @todo Make this a global utility - it's also used in CytoscapeInterface
+ */
+function parseAndRound(input) {
+    const num = Number(input);
+    if ( isNaN(num) ) {
+        return 'not a number';
+    }
+    // @todo use the symbol for infinity
+    if ( num === Infinity ) {
+        return 'Inf'
+    }
+    if ( num === -Infinity ) {
+        return '-Inf'
+    }
+    // Check if it needs to be rounded
+    const parts = num.toString().split(".");
+    if ( parts.length === 2 && parts[1].length > 2 ) {
+      return Math.round(num * 100) / 100;
+    }
+    return num;
+}
+
+/**
  * @returns a string consisting of the prefix,
  *  followed by a description of each attributes except
  * - ones that are false or empty strings
@@ -33,7 +56,7 @@ import shortcuts, { matchesShortcut } from "config/keyboardShortcuts";
  */
 function attributesToString(prefix, element) {
     const parts = [prefix];
-    for (const attribute of element.attributes) {
+    for ( const attribute of element.attributes ) {
         const name = attribute[0];
         const value = attribute[1];
         if (
@@ -42,20 +65,22 @@ function attributesToString(prefix, element) {
             value !== false &&
             value !== ""
         ) {
-            if ( (name === "weight"
-                 && element.attributes.get("weightHidden") === true) 
-                || (name === "label"
-                 && element.attributes.get("labelHidden") === true)
-                || name === "weightHidden"
-                || name === "labelHidden"
-            ) {
-                // do nothing if attribute is hidden
+            if ( name === "weight"
+                 && element.attributes.get("weightHidden") === false ) {
+                parts.push(['weight', parseAndRound(value)]);
+            } 
+            if ( name === "label"
+                && element.attributes.get("labelHidden") === false ) {
+                parts.push(['label', value]);
             }
-            else if ( value === true ) {
-                parts.push(name);
-            }
-            else {
-                parts.push(`${attribute}`);
+            // eliminate any attributes the should not be spoken
+            else if ( name !== "weightHidden" && name === "labelHidden" ) {
+                if ( value === true ) {
+                    parts.push(name);
+                }
+                else {
+                    parts.push(`${attribute}`);
+                }
             }
         }
     }
@@ -74,6 +99,7 @@ function getConnections(graph, nodeId) {
         return neighbor;
     });
 }
+
 export default function GskExplorer() {
     const graph = useAtomValue(graphAtom);
     const speechEnabled = useAtomValue(speechEnabledAtom);
@@ -148,6 +174,8 @@ export default function GskExplorer() {
         let description = null;
         if (currentNode) {
             description = attributesToString(`Node ${localNodeId}`, currentNode);
+            const positionDescription = `position ${currentNode.position.x}, ${currentNode.position.y}`;
+            description += ", " + positionDescription;
         } else if (currentNodeId !== null) {
             setCurrentNodeId(null);
         }

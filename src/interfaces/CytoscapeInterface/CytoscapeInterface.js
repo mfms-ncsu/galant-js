@@ -24,7 +24,7 @@ const MIN_LABEL_FONT_SIZE = 14
 // !!!
 let labelFontSize
 
- function parseAndRound(input) {
+function parseAndRound(input) {
     const num = Number(input);
     
     if ( isNaN(num) ) {

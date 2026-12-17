@@ -1,0 +1,29 @@
+c Nodes are names of animals.
+c An edge from one animal to another means that the former ends with a letter that the latter begins with.
+c Current Algorithm: No Algorithm Running
+c Current Algorithm: No Algorithm Running
+
+n ant 23 21 
+n cat 17 2 
+n tiger 20 11 
+n rhino 32 9 
+n ocelot 27 0 
+n egret 13 18 
+n coyote 4 11 
+n puma 35 21 
+n octopus 45 9 
+n sheep 48 20 
+n fennec 7 4 
+e ant tiger 10
+e cat tiger 9
+e tiger rhino 12 
+e rhino ocelot 10
+e rhino octopus 13
+e ocelot tiger 13
+e egret tiger 10
+e coyote egret 11
+e puma ant 12
+e octopus sheep 11
+e sheep puma 13
+e fennec cat 10
+e fennec coyote 8
