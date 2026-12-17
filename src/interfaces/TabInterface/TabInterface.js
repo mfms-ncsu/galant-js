@@ -4,6 +4,8 @@
  * @author Henry Morris
  */
 
+import SpeechInterface from "interfaces/SpeechInterface/SpeechInterface"
+
 /**
  ***********
  * HELPERS *
@@ -20,8 +22,6 @@ function getTabByName(tabs, name) {
     return tabs.find((tab) => tab.name === name);
 }
 
-
-
 /**
  ***********
  * GETTERS *
@@ -31,11 +31,7 @@ function getTabByName(tabs, name) {
 /**
  * Exports the tab content to a file. If the content is detected as JavaScript,
  * the file will be saved with a .js extension, otherwise with a .gph extension.
- * 
- * 
- * TODO: MAKE THIS MORE READABLE
- * 
- * 
+ * @todo MAKE THIS MORE READABLE
  * @param {String} type Tab type (Algorithm/Graph)
  * @param {Tab} tab Tab value
  */
@@ -112,15 +108,6 @@ function getSelectedTab(tabs) {
  * @returns Updated tab list
  */
 function addTab(tabs, data) {
-    // Ensure the tab has a unique name
-    // @todo fix this so that we simply load new content rather than creating another tab
-    // let updatedName = data.name;
-    // let count = 1;
-    // while (getTabByName(tabs, updatedName)) {
-    //     updatedName = data.name + count;
-    //     count++;
-    // }
-
     let myContent = data.content;
 
     let myTab = getTabByName(tabs, data.name);
@@ -139,6 +126,9 @@ function addTab(tabs, data) {
     }
     // Deselect the previously selected tab
     if ( previousTab && previousTab !== myTab ) previousTab.selected = false;
+
+    // The following does not work for some reason
+    SpeechInterface.speakText(`Editor now contains ${data.name}. Ctrl+Shift+L to load it.`);
 
     return [...tabs];
 }
