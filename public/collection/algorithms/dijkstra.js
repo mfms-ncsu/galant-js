@@ -6,6 +6,8 @@
  *  - blue when edge becomes part of the tree
  */
 
+const START_COLOR = "cyan"
+const DEFAULT_COLOR = "yellow"
 
 let predecessorEdge = {}    // edge currently leading to shortest path
 let nodePQ = {}             // priority queue of nodes, key is node, value is weight
@@ -96,17 +98,23 @@ while ( PQsize() > 0 ) {
     }
     step(() => {
         announce(`node ${current_node} is closest to the start, distance is ${weight(current_node)}`)
+        speak("Type shift-G and follow predecessors to trace path back to start node.")
     })
     inTree[current_node] = true
     print(current_node)
     step(() => {
-        color(current_node, "yellow");
-        setShape(current_node, "star")
-        if ( predecessorEdge[current_node] ) {
-            color(predecessorEdge[current_node], "blue")
-            highlight(predecessorEdge[current_node])
-            announce(`node ${current_node} added
+        if ( current_node == start_node ) {
+            color(current_node, START_COLOR)
+        }
+        else {
+            color(current_node, DEFAULT_COLOR);
+            setShape(current_node, "star")
+            if ( predecessorEdge[current_node] ) {
+                color(predecessorEdge[current_node], "blue")
+                highlight(predecessorEdge[current_node])
+                announce(`node ${current_node} added
                      with predecessor ${other(current_node, predecessorEdge[current_node])}`)
+            }
         }
     })
 
@@ -123,19 +131,20 @@ while ( PQsize() > 0 ) {
         if ( next_dist < weight(next_node) ) {
             step(() => {
                 if ( predecessorEdge[next_node] ) {
-                    color(predecessorEdge[next_node], "yellow")
+                    color(predecessorEdge[next_node], DEFAULT_COLOR)
                     color(edge, "green")
                     highlight(edge)
                     announce(`Edge from ${source(edge)} to ${target(edge)} updates distance for ${next_node} to ${next_dist}`)
                 }
                 else {
-                    announce(`encountered ${next_node} for the first time, distance is ${next_dist}`)
+                    announce(`Encountered ${next_node} for the first time, distance is ${next_dist}`)
                     color(edge, "red")
                 }
                 predecessorEdge[next_node] = edge
                 setAttribute(next_node, "predecessor", current_node)
                 setWeight(next_node, next_dist)
                 nodePQ[next_node] = next_dist
+                speak("Type shift-G and follow predecessors to trace path back to start node.")
             })
         }
         else {

@@ -117,56 +117,6 @@ function step(code = null) {
 /**************************************************************/
 
 /**
- * Prompts the user for input.
- * @param {string} message The prompt message
- * @param {string} error The error message to display if input is invalid
- * @returns {string} The user input
- */
-function prompt(message, error = "") {
-    if (message === null || message === "") {
-        message = "Prompt";
-    }
-
-    // Post the message and wait for the thread to resume
-    postMessage({ action: "prompt", content: [message, error] });
-    wait();
-
-    // Get the result from the shared array
-    let len = Atomics.load(sharedArray, 1);
-    let promptResult = "";
-    for (let i = 0; i < len; i++) {
-        promptResult += String.fromCharCode(Atomics.load(sharedArray, i + 2));
-    }
-    return promptResult;
-}
-
-/**
- * Recieving the prompt and options
- * @param {string} message The prompt message
- * @param {string} error The error message to display if input is invalid
- * @param {NodeObject[]} list The list of options
- * @returns {string} promptResult 
- */
-function promptFrom(message, list, error) {
-    if (list.length === 0) throw new Error("Cannot prompt when no valid options exist.");
-    if ( error === null || error === undefined || error === "" ) {
-         error = " is not a valid value";
-    }
-    let promptResult = prompt(message);
-    while ( ! list.includes(promptResult) ) {
-        console.log(`prompt attempt, result = ${promptResult}, error = ${error}`)
-        promptResult = prompt(message, promptResult + " " + error
-            + ", type '?' to pick a random item." +  " Otherwise, pick a value from " + list);
-        if ( promptResult === '?' ) {
-            const randomIndex = Math.floor(Math.random() * list.length);
-            promptResult = list[randomIndex];
-            break;
-        }
-    }
-    return promptResult;
-}
-
-/**
  * Sets a new attribute value for a given graph element.
  * @param {String} id Id of the graph element to modify
  * @param {String} name Name of the attribute
@@ -853,8 +803,75 @@ function clearEdgeWidths() {
 }
 
 /*
- * PROMPT FUNCTION
+ * PROMPT FUNCTIONS
  */
+
+/**
+ * Prompts the user for input.
+ * @param {string} message The prompt message
+ * @param {string} error The error message to display if input is invalid
+ * @returns {string} The user input
+ */
+function prompt(message, error = "") {
+    if (message === null || message === "") {
+        message = "Prompt";
+    }
+
+    // Post the message and wait for the thread to resume
+    postMessage({ action: "prompt", content: [message, error] });
+    wait();
+
+    // Get the result from the shared array
+    let len = Atomics.load(sharedArray, 1);
+    let promptResult = "";
+    for (let i = 0; i < len; i++) {
+        promptResult += String.fromCharCode(Atomics.load(sharedArray, i + 2));
+    }
+    return promptResult;
+}
+
+/**
+ * Receiving the prompt and options
+ * @param {string} message The prompt message
+ * @param {string} error The error message to display if input is invalid
+ * @param {NodeObject[]} list The list of options
+ * @returns {string} promptResult 
+ */
+function promptFrom(message, list, error) {
+    if (list.length === 0) throw new Error("Cannot prompt when no valid options exist.");
+    if ( error === null || error === undefined || error === "" ) {
+        error = " is not a valid value";
+    }
+    let promptResult = prompt(message);
+    // true if the result is chosen randomly, as first or as last 
+    let resultChosen = false;
+    while ( ! list.includes(promptResult) ) {
+        promptResult = prompt(message, `${String(promptResult)} ${error}, type '?' to pick a random item, '!' for first or '$' for last item.  Otherwise, pick a value from  ${list}`);
+        if ( promptResult === '?' ) {
+            const randomIndex = Math.floor(Math.random() * list.length);
+            promptResult = list[randomIndex];
+            resultChosen = true;
+            break;
+        }
+        if ( promptResult === '!' ) {
+            promptResult = list[0];
+            resultChosen = true;
+            break;
+        }
+        if ( promptResult === '$' ) {
+            promptResult = list[list.length-1];
+            resultChosen = true;
+            break;
+        }
+    }
+    // need to speak the result that was chosen on behalf of user
+    // @todo does not work
+    // if ( resultChosen ) {
+    //     postMessage({ action: "speak", text: String(message) });// Ask the main window to speak without changing the banner
+    //     waitIfNeeded();
+    // }
+    return promptResult;
+}
 
 function promptBoolean(message) {
     return promptFrom(message, ["y", "n"], "Error: Must enter either 'y' (yes) or 'n' (no)") === "y";
