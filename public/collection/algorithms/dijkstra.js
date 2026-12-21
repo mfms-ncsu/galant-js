@@ -86,8 +86,12 @@ step(() => {
 })
 
 let start_node = promptNode("Enter starting node:", " is not a valid node");
-setWeight(start_node, 0)
-showWeight(start_node)
+step(() => {
+    setWeight(start_node, 0)
+    showWeight(start_node)
+    color(start_node, START_COLOR)
+    speak(`start node is ${start_node}`)
+})
 nodePQ[start_node] = 0
 
 while ( PQsize() > 0 ) {
@@ -103,10 +107,7 @@ while ( PQsize() > 0 ) {
     inTree[current_node] = true
     print(current_node)
     step(() => {
-        if ( current_node == start_node ) {
-            color(current_node, START_COLOR)
-        }
-        else {
+        if ( current_node != start_node ) {
             color(current_node, DEFAULT_COLOR);
             setShape(current_node, "star")
             if ( predecessorEdge[current_node] ) {

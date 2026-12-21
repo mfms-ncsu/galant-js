@@ -3,7 +3,6 @@ import FileParser from 'interfaces/FileParser/FileParser';
 import ChangeManager from 'states/ChangeManager/ChangeManager';
 import LayeredGraphInterface from 'interfaces/GraphInterface/LayeredGraphInterface';
 import TreeInterface from 'interfaces/GraphInterface/TreeInterface';
-import SpeechInterface from 'interfaces/SpeechInterface/SpeechInterface'
 
 /**
  * Execution environment for algorithms. This file provides all necessary functions
@@ -843,10 +842,11 @@ function promptFrom(message, list, error) {
         error = " is not a valid value";
     }
     let promptResult = prompt(message);
-    // true if the result is chosen randomly, as first or as last 
+    // true if the result is chosen randomly, as first or as last
+    // no point - see below
     let resultChosen = false;
     while ( ! list.includes(promptResult) ) {
-        promptResult = prompt(message, `${String(promptResult)} ${error}, type '?' to pick a random item, '!' for first or '$' for last item.  Otherwise, pick a value from  ${list}`);
+        promptResult = prompt(message, `'${String(promptResult)}' ${error}, type '?' to pick a random item, '!' for first or '$' for last item.  Otherwise, pick a value from  ${list}`);
         if ( promptResult === '?' ) {
             const randomIndex = Math.floor(Math.random() * list.length);
             promptResult = list[randomIndex];
@@ -864,12 +864,9 @@ function promptFrom(message, list, error) {
             break;
         }
     }
-    // need to speak the result that was chosen on behalf of user
-    // @todo does not work
-    // if ( resultChosen ) {
-    //     postMessage({ action: "speak", text: String(message) });// Ask the main window to speak without changing the banner
-    //     waitIfNeeded();
-    // }
+    if ( resultChosen ) {
+        speak(`${promptResult} chosen`);
+    }
     return promptResult;
 }
 

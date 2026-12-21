@@ -73,6 +73,7 @@ step(() => {
 const start = promptNode("Enter starting node:", " is an invalid node");
 const destination = promptNode("Enter destination node:", " is an invalid node");
 step(() => {
+    // speak start and destination here
     color(start, START_COLOR)
     color(destination, END_COLOR)
 })
@@ -91,11 +92,7 @@ while ( PQsize() > 0 ) {
     const current_node = removeMin()
     inTree[current_node] = true
     step(() => {
-        if ( current_node == start ) {
-            color(current_node, START_COLOR)
-        } else if ( current_node == destination ) {
-            color(current_node, END_COLOR)
-        } else {
+        if ( current_node != start ) {
             color(current_node, DEFAULT_COLOR);
         }
         setShape(current_node, "star")

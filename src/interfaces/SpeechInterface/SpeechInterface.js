@@ -28,7 +28,7 @@ function setSpeech(toSpeak) {
  * @todo this should have a different name, e.g., speechOn
  */
 function speechIsOn() {
-    console.log(`in speechIsOn() spoken is ${speech.enabled}`)
+    console.log(`in speechIsOn() return ${speech.enabled}`)
     return speech.enabled;
 }
 
