@@ -25,7 +25,8 @@ import SpeechInterface from "interfaces/SpeechInterface/SpeechInterface";
 import shortcuts, { matchesShortcut } from "config/keyboardShortcuts";
 
 /**
- * @todo Make this a global utility - it's also used in CytoscapeInterface
+ * @todo Make this a global utility - it's also used in CytoscapeInterface.
+ *   There is one exception, however: Infinity should be spoken in full.
  */
 function parseAndRound(input) {
     const num = Number(input);
@@ -33,11 +34,14 @@ function parseAndRound(input) {
         return 'not a number';
     }
     // @todo use the symbol for infinity
-    if ( num === Infinity ) {
-        return 'Inf'
-    }
-    if ( num === -Infinity ) {
-        return '-Inf'
+    // if ( num === Infinity ) {
+    //     return 'Inf'
+    // }
+    // if ( num === -Infinity ) {
+    //     return '-Inf'
+    // }
+    if ( num === Infinity || num === -Infinity ) {
+        return String(num);
     }
     // Check if it needs to be rounded
     const parts = num.toString().split(".");
