@@ -214,6 +214,7 @@ function display(message) {
 /**
  * Speaks text without changing the banner.
  * The main window checks whether speech is enabled.
+ * @todo call on the graph interface so that a change record is created and this can be redone
  * @param {string} message Text to speak.
  */
 function speak(message) {
