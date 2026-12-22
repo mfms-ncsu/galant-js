@@ -37,7 +37,9 @@ function unableToOpenMessage(type) {
 
 /**
  * Opens the graph editor in a new window.
- * Preferred over a Link to ensure only one instance open at a time. 
+ * Preferred over a Link to ensure only one instance open at a time.
+ * @todo Have an atom (or two) tp keep track of what's currently in the editor,
+ *       so that its name can be spoken here
  */
 function openGraphEditor() {
     const editor = window.open('/grapheditor', 'Graph Editor', `width=${window.screen.width / 2}, height=${window.screen.height}`);

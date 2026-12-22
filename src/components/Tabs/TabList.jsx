@@ -2,6 +2,21 @@ import TabInterface from "interfaces/TabInterface/TabInterface";
 import Tab from "./Tab";
 import ExamplesButton from './ExamplesButton';
 import UploadButton from './UploadButton';
+import SpeechInterface from "interfaces/SpeechInterface/SpeechInterface"
+import SharedWorker from "globals/SharedWorker"
+
+// !! does not work !!
+function announce(text) {
+    console.log(`announce ${text}`)
+    if (!text) {
+        return;
+    }
+    if (window.location.pathname === "/") {
+        SpeechInterface.interruptAndSpeak(text);
+    } else {
+        SharedWorker.postMessage({ message: "ui-feedback", payload: text });
+    }
+}
 
 /**
  * Header section containing the GalantJS logo
@@ -28,6 +43,7 @@ export default function TabList({tabs, setTabs, acceptFileType, examples}) {
 
     function onAddTab(data) {
         setTabs(TabInterface.addTab(tabs, data));
+        announce(`editor contains ${data.name}`);
     }
 
     function onFileUpload(dataList) {
