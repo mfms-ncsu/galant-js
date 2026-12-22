@@ -118,6 +118,7 @@ export default function ExamplesButton({ examples, addNew }) {
                 event.preventDefault();
                 event.stopPropagation();
                 loadExample(examples[activeIndex]);
+                announce(`${examples[activeIndex].name} loaded into editor`);
             } else if (matchesShortcut(event, shortcuts.examplesClose)) {
                 event.preventDefault();
                 event.stopPropagation();
