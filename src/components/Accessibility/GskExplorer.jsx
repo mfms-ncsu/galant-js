@@ -104,16 +104,16 @@ function attributesToString(prefix, element) {
 function getConnections(graph, nodeId) {
     const node = graph.nodes.get(nodeId);
     if ( ! node) return [];
-    const edgeMap = node.edges;
-    return [... edgeMap.values()]
+    // const edgeMap = node.edges;
+    // return [... edgeMap.values()]
 
-    // return [...new Set(node.edges.values())].filter(edge => {
-    //     const neighborId = edge.source === nodeId
-    //         ? edge.target
-    //         : edge.source;
-    //     const neighbor = graph.nodes.get(neighborId);
-    //     return neighbor;
-    // });
+    return [...new Set(node.edges.values())].filter(edge => {
+        const neighborId = edge.source === nodeId
+            ? edge.target
+            : edge.source;
+        const neighbor = graph.nodes.get(neighborId);
+        return neighbor;
+    });
 }
 
 export default function GskExplorer() {

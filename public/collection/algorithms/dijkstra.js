@@ -19,7 +19,6 @@ const NEW_COLOR = "green"
 // color of edge leading to node encountered for the first time
 const FIRST_ENCOUNTER_COLOR = "red"
 
-let predecessorEdge = {}    // edge currently leading to shortest path
 let nodePQ = {}             // priority queue of nodes, key is node, value is weight
 
 /**
@@ -69,7 +68,7 @@ description("Dijkstra’s algorithm finds the shortest path from a start node to
  + "\nIf an edge to a neighbor yields a shorter path than the currently known one, the algorithm updates the length of the path to the neighbor."
  + "\nThe weight of a node is the current length of the path from the start node to it."
  + "\nIn the beginning all nodes have weight infinity, except for the start, which has weight zero."
- + "\nIn exploration mode, the shortest path can be traced back to the start using predecessors."
+ + "\nIn exploration mode, the shortest path can be traced back to the start using predecessor edges."
 )
 
 step(() => {
@@ -114,11 +113,13 @@ while ( PQsize() > 0 ) {
         if ( current_node != start_node ) {
             color(current_node, VISIT_COLOR);
             setShape(current_node, "star")
-            if ( predecessorEdge[current_node] ) {
-                color(predecessorEdge[current_node], TREE_COLOR)
-                highlight(predecessorEdge[current_node])
+            const predecessor_edge = getAttribute(current_node, "predecessor_edge")
+            if ( predecessor_edge ) {
+                color(predecessor_edge, TREE_COLOR)
+                highlight(predecessor_edge)
                 announce(`visiting node ${current_node}, which is closest to start`)
-                speak("Type shift-G and follow predecessors to trace path back to start node.")
+                speak(`length of path to ${current_node} is ${weight(current_node)}`)
+                speak("Type shift-G and follow predecessor edges to trace path back to start node.")
             }
         }
     })
@@ -126,34 +127,37 @@ while ( PQsize() > 0 ) {
     const current_dist = weight(current_node)
     for ( const edge of outgoing(current_node) ) {
         const next_node = other(current_node, edge)
+        // ignore edges to laready visited nodes
+        if ( next_node == start_node || shape(next_node) == "star" ) continue
         const next_dist = current_dist + weight(edge)
         step(() => {
             showWeight(next_node)
             color(edge, EXPLORE_COLOR)
             speak(`considering edge to node ${next_node}`)
         })
-        if ( next_dist < weight(next_node) ) {
-            step(() => {
+        step(() => {
+            if ( next_dist < weight(next_node) ) {
+                const predecessor_edge = getAttribute(next_node, "predecessor_edge")
                 highlight(edge)
-                if ( predecessorEdge[next_node] ) {
-                    color(predecessorEdge[next_node], FORMER_COLOR)
+                if ( predecessor_edge ) {
+                    color(predecessor_edge, FORMER_COLOR)
                     color(edge, NEW_COLOR)
-                    announce(`Edge from ${source(edge)} to ${target(edge)} updates distance for ${next_node} to ${next_dist}`)
+                    announce(`Edge from ${source(edge)} to ${target(edge)} updates path length for ${next_node} to ${next_dist}`)
                 }
                 else {
-                    announce(`Encountered ${next_node} for the first time, distance is ${next_dist}`)
+                    announce(`Encountered ${next_node} for the first time, path length is ${next_dist}`)
                     color(edge, FIRST_ENCOUNTER_COLOR)
                 }
-                predecessorEdge[next_node] = edge
-                setAttribute(next_node, "predecessor", current_node)
+                setAttribute(next_node, "predecessor_edge", edge)
                 setWeight(next_node, next_dist)
                 nodePQ[next_node] = next_dist
-            })
-        }
-        else {
-            speak(`edge does not yield a shorter path to node ${next_node}`)
-            uncolor(edge)
-        }
+            }
+            else {
+                speak(`edge does not yield a shorter path to node ${next_node}`)
+                uncolor(edge)
+                unhighlight(edge)
+            }
+        })
     }
 }
 announce("Algorithm finished: all reachable nodes have been visited")

@@ -564,6 +564,10 @@ function weight(id) {
     return getAttribute(id, "weight");
 }
 
+function getWeight(id) {
+    return getAttribute(id, "weight");
+}
+
 function hideWeight(id) {
     setAttribute(id, "weightHidden", true);
 }
@@ -687,6 +691,10 @@ function showAllEdgeLabels() {
  */
 
 function shape(id) {
+    return getAttribute(id, "shape");
+}
+
+function getShape(id) {
     return getAttribute(id, "shape");
 }
 
@@ -1311,6 +1319,7 @@ export {
     
     // Weights
     setWeight,
+    getWeight,
     clearWeight,
     weight,
     hideWeight,
@@ -1347,6 +1356,7 @@ export {
     
     // Node shape
     shape,
+    getShape,
     setShape,
     clearShape,
     hasShape,
