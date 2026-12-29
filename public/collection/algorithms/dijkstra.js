@@ -21,7 +21,6 @@ const FIRST_ENCOUNTER_COLOR = "red"
 
 let predecessorEdge = {}    // edge currently leading to shortest path
 let nodePQ = {}             // priority queue of nodes, key is node, value is weight
-let inTree = {}             // true if a node is in the shortest paths tree
 
 /**
  * Needed to check if queue is empty - must be a better way
@@ -112,19 +111,13 @@ while ( PQsize() > 0 ) {
         break
     }
     step(() => {
-        announce(`node ${current_node} is closest to the start, distance is ${weight(current_node)}`)
-    })
-    inTree[current_node] = true
-    print(current_node)
-    step(() => {
         if ( current_node != start_node ) {
             color(current_node, VISIT_COLOR);
             setShape(current_node, "star")
             if ( predecessorEdge[current_node] ) {
                 color(predecessorEdge[current_node], TREE_COLOR)
                 highlight(predecessorEdge[current_node])
-                announce(`node ${current_node} added
-                     with predecessor ${other(current_node, predecessorEdge[current_node])}`)
+                announce(`visiting node ${current_node}, which is closest to start`)
                 speak("Type shift-G and follow predecessors to trace path back to start node.")
             }
         }
@@ -133,7 +126,6 @@ while ( PQsize() > 0 ) {
     const current_dist = weight(current_node)
     for ( const edge of outgoing(current_node) ) {
         const next_node = other(current_node, edge)
-        if ( inTree[next_node ] ) continue
         const next_dist = current_dist + weight(edge)
         step(() => {
             showWeight(next_node)

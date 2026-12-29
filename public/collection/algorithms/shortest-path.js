@@ -1,18 +1,36 @@
 /**
- * Like Dijkstra's algorithm: takes both a start node and a destination; uses an a-star search
- *  that incorporates the Euclidian distance between each node and the destination.
- * Usually visits far fewer nodes than Dijkstra's algorithm, because it focuses
- * on the nodes that are closer to the destination.
+ * Uses Euclidian distances to find the shortest path from a given start node to a given destination.
  */
 
- const START_COLOR = "cyan"
- const END_COLOR = "magenta"
- const DEFAULT_COLOR = "yellow"
+// color of start node
+const START_COLOR = "cyan"
+// color of destination node
+const END_COLOR = "magenta"
+// VISIT_COLOR is color of a node when visited
+// TREE_COLOR is color of its predecessor edge, which becomes part of shortest-paths tree
+const VISIT_COLOR = "yellow"
+const TREE_COLOR = "blue"
+// color used for an edge to a neighbor that may or may not be used to update the shortest path
+const EXPLORE_COLOR = "violet"
+// colors used when the known shortest distance is updated:
+//  FORMER_COLOR is color of predecessor edge before the update
+//  NEW_COLOR is color after the update
+const FORMER_COLOR = "yellow"
+const NEW_COLOR = "green"
+// color of edge leading to node encountered for the first time
+const FIRST_ENCOUNTER_COLOR = "red"
 
-let predecessorEdge = {}    // edge currently leading to shortest path
+description(
+    "The shortest path algorithm, sometimes called A-star search, finds the shortest path from a start node to a given destination."
+ + "\nThe weight of a node, an estimate of the total length of that path is the sum of"
+ + "\n  the length of a known shortest path from the start node to the node"
+ + "\n  and the distance as the crow flies to the destination."
+ + "\nEach iteration visits a node that has least weight and considers its unvisited neighbors."
+ + "\nIf an edge to a neighbor yields a lesser weight than the currently known one, the algorithm updates the weight of the neighbor."
+ + "\nIn exploration mode, the shortest path can be traced back to the start using predecessor edges."
+)
+
 let nodePQ = {}             // priority queue of nodes, key is node, value is weight
-let destDist = {}           // distance of each node to the destination
-let inTree = {}             // true if a node is in the shortest paths tree
 
 /**
  * Needed to check if queue is empty - must be a better way
@@ -46,7 +64,14 @@ function distance(node1, node2) {
     const y2 = getY(node2)
     const xdiff = x1 - x2
     const ydiff = y1 - y2
-    return Math.sqrt(xdiff * xdiff + ydiff * ydiff)
+    return round(Math.sqrt(xdiff * xdiff + ydiff * ydiff))
+}
+
+/**
+ * to avoid speaking a long sequence of digits, round to nearest 1/10
+ */
+function round(number) {
+    return Math.round(number * 10) / 10
 }
 
 step(() => {
@@ -73,70 +98,81 @@ step(() => {
 const start = promptNode("Enter starting node:", " is an invalid node");
 const destination = promptNode("Enter destination node:", " is an invalid node");
 step(() => {
-    // speak start and destination here
+    speak(`Start node is ${start}, destination is ${destination}`)
     color(start, START_COLOR)
     color(destination, END_COLOR)
-})
-for ( const node of getNodes() ) {
-    destDist[node] = distance(node, destination)
-}
-
-step(() => {
-    setWeight(start, destDist[start])
+    for ( const node of getNodes() ) {
+        setAttribute(node, "destination_distance", distance(node, destination))
+    }
+    setWeight(start, getAttribute(start, "destination_distance"))
+    speak(`Distance from start to destination is ${round(weight(start))}`)
     showWeight(start)
 })
-nodePQ[start] = destDist[start]
+
+nodePQ[start] = getAttribute(start, "destination_distance")
 
 let destination_reached = false
 while ( PQsize() > 0 ) {
     const current_node = removeMin()
-    inTree[current_node] = true
+    if ( current_node === null ) {
+        announce("There are unreachable nodes: " + Object.keys(nodePQ))
+        break
+    }
     step(() => {
+        setAttribute(current_node, "tree_node", true)
         if ( current_node != start ) {
-            color(current_node, DEFAULT_COLOR);
+            color(current_node, VISIT_COLOR);
+            const predecessor_edge = getAttribute(current_node, "predecessor_edge")
+            color(predecessor_edge, TREE_COLOR)
+            highlight(predecessor_edge)
+            announce(`node ${current_node} added
+                     with predecessor ${other(current_node, predecessor_edge)}`)
+            speak("Hit Shift-G and follow predecessor edges to trace path back to start.")
         }
         setShape(current_node, "star")
-        if ( predecessorEdge[current_node] ) {
-            color(predecessorEdge[current_node], "blue")
-            setEdgeWidth(predecessorEdge[current_node], 6)
-            display(`node ${current_node} added
-                     with predecessor ${other(current_node, predecessorEdge[current_node])}`)
-        }
     })
-
     if ( current_node == destination ) {
-        display(`destination ${current_node} reached`)
+        announce(`destination ${current_node} reached`)
         destination_reached = true
         break
     }
 
     for ( const edge of outgoing(current_node) ) {
         const next_node = other(current_node, edge)
-        if ( inTree[next_node ] ) continue
-        showWeight(next_node)
-        const new_weight = weight(current_node) + weight(edge) + destDist[next_node] - destDist[current_node]
-        color(edge, "violet")
-        if ( new_weight < weight(next_node) ) {
-            step(() => {
-                if ( predecessorEdge[next_node] ) {
-                    color(predecessorEdge[next_node], "yellow")
-                    color(edge, "green")
-                    setEdgeWidth(edge, 4)
-                    display(`relax ${edge} updated weight for ${next_node}`)
+        if ( getAttribute(next_node, "tree_node") ) continue
+
+        const predecessor_edge = getAttribute(next_node, "predecessor_edge")
+        step(() => {
+            showWeight(next_node)
+            const new_weight = weight(current_node) + weight(edge)
+             + getAttribute(start, "destination_distance") - getAttribute(start, "destination_distance")
+            color(edge, EXPLORE_COLOR)
+            if ( new_weight < weight(next_node) ) {
+                if ( predecessor_edge ) {
+                    color(predecessor_edge, FORMER_COLOR)
+                    unhighlight(predecessor_edge)
+                    color(edge, NEW_COLOR)
+                    announce(`Edge from ${source(edge)} to ${target(edge)} updates weight for ${next_node} to ${round(new_weight)}`)
                 }
                 else {
-                    color(edge, "red")
+                    announce(`node ${next_node} seen for the first time`)
+                    color(edge, FIRST_ENCOUNTER_COLOR)
                 }
-                predecessorEdge[next_node] = edge
+                setAttribute(next_node, "predecessor_edge", edge)
                 setWeight(next_node, new_weight)
+                highlight(edge)
+                speak(`Weight of node ${next_node} is now ${round(new_weight)}`)
                 nodePQ[next_node] = new_weight
-            })
-        }
-        else {
-            uncolor(edge)
-        }
+            }
+            else {
+                announce(`edge from node ${current_node} to ${next_node} does not yield a shorter path`)
+                // announce("edge " + edge + " does not yield a shorter path to node " + next_node)
+                uncolor(edge)
+                unhighlight(edge)
+            }
+        })
     }
 }
 if ( ! destination_reached ) {
-        display("All reachable nodes have been visited, but destination has not been found")
+    announce("All reachable nodes have been visited, but destination has not been found")
 }

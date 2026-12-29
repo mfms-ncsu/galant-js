@@ -29,6 +29,7 @@ import shortcuts, { matchesShortcut } from "config/keyboardShortcuts";
  *   There is one exception, however: Infinity should be spoken in full.
  */
 function parseAndRound(input) {
+    console.log(`-> parseAndRound ${input}`)
     const num = Number(input);
     if ( isNaN(num) ) {
         return 'not a number';
@@ -45,10 +46,13 @@ function parseAndRound(input) {
     }
     // Check if it needs to be rounded
     const parts = num.toString().split(".");
-    if ( parts.length === 2 && parts[1].length > 2 ) {
-      return Math.round(num * 100) / 100;
+    console.log("parts =", parts)
+    let rounded = num;
+    if ( parts.length === 2 && parts[1].length > 1 ) {
+      rounded = Math.round(num * 10) / 10;
     }
-    return num;
+    console.log(`<- parseAndRound ${rounded}`)
+    return String(rounded);
 }
 
 /**
