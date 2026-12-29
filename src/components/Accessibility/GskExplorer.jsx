@@ -59,6 +59,7 @@ function parseAndRound(input) {
  * - the fact that weights or labels are hidden
  */
 function attributesToString(prefix, element) {
+    console.log(`-> attributesToString, prefix ${prefix}, element ${element.id}`)
     const parts = [prefix];
     for ( const attribute of element.attributes ) {
         const name = attribute[0];
@@ -69,16 +70,18 @@ function attributesToString(prefix, element) {
             value !== false &&
             value !== ""
         ) {
-            if ( name === "weight"
-                 && element.attributes.get("weightHidden") === false ) {
-                parts.push(['weight', parseAndRound(value)]);
-            } 
-            if ( name === "label"
-                && element.attributes.get("labelHidden") === false ) {
-                parts.push(['label', value]);
+            if ( name === "weight" ) {
+                if ( ! element.attributes.get("weightHidden") ) {
+                    parts.push(['weight', parseAndRound(value)]);
+                }
+            }
+            else if ( name === "label" ) {
+                if ( ! element.attributes.get("labelHidden") ) {
+                    parts.push(['label', value]);
+                }
             }
             // eliminate any attributes the should not be spoken
-            else if ( name !== "weightHidden" && name === "labelHidden" ) {
+            else if ( name !== "weightHidden" && name !== "labelHidden" ) {
                 if ( value === true ) {
                     parts.push(name);
                 }
@@ -88,6 +91,7 @@ function attributesToString(prefix, element) {
             }
         }
     }
+    console.log(`<- attributesToString ${parts.join(", ")}`)
     return `${parts.join(", ")}.`;
 }
 

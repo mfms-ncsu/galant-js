@@ -127,7 +127,6 @@ function parseNode(graph, node) {
 
     // Add attributes
     node.attributes.forEach((value, name) => {
-        console.log("%%% attribute name is " + name)
         if ( name === "weight" ) {
             const numericalValue = parseAndRound(value)
             if ( numericalValue ) {

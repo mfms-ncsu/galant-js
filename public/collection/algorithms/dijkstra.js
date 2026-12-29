@@ -1,13 +1,23 @@
 /**
- * an implementation of Dijkstra's algorithm
- * edges turn yellow when being explored, then
- *  - red if other end seen for the first time
- *  - green if relax yields improvement
- *  - blue when edge becomes part of the tree
+ * An implementation of Dijkstra's algorithm.
+ * Finds the shortest path from a given start node to every other node.
+ * Edge weights represent distances between nodes.
  */
 
 const START_COLOR = "cyan"
-const DEFAULT_COLOR = "yellow"
+// VISIT_COLOR is color of a node when visited
+// TREE_COLOR is color of its predecessor edge, which becomes part of shortest-paths tree
+const VISIT_COLOR = "yellow"
+const TREE_COLOR = "blue"
+// color used for an edge to a neighbor that may or may not be used to update the shortest path
+const EXPLORE_COLOR = "violet"
+// colors used when the known shortest distance is updated:
+//  FORMER_COLOR is color of predecessor edge before the update
+//  NEW_COLOR is color after the update
+const FORMER_COLOR = "yellow"
+const NEW_COLOR = "green"
+// color of edge leading to node encountered for the first time
+const FIRST_ENCOUNTER_COLOR = "red"
 
 let predecessorEdge = {}    // edge currently leading to shortest path
 let nodePQ = {}             // priority queue of nodes, key is node, value is weight
@@ -57,9 +67,10 @@ function averageWeight() {
 
 description("Dijkstra’s algorithm finds the shortest path from a start node to every other node in the network."
  + "\nEach iteration visits a node that has the shortest known path from the start and considers its unvisited neighbors."
- + "\nIf an edge to a neighbor yields a shorter path from the start, the length of the known path to the neighbor is updated."
- + "\nIn the beginning all nodes have path length infinity, except for the start, which has path length zero."
- + "\nIn exploration mode, the shortest path can be traced back to the start using the predecessor attributes."
+ + "\nIf an edge to a neighbor yields a shorter path than the currently known one, the algorithm updates the length of the path to the neighbor."
+ + "\nThe weight of a node is the current length of the path from the start node to it."
+ + "\nIn the beginning all nodes have weight infinity, except for the start, which has weight zero."
+ + "\nIn exploration mode, the shortest path can be traced back to the start using predecessors."
 )
 
 step(() => {
@@ -74,7 +85,7 @@ step(() => {
     for ( const edge of getEdges() ) {
         if ( ! hasWeight(edge) ) {
             const weight = averageWeight()
-            display(`edge ${edge} has no weight, setting to average weight ${weight} ***`)
+            display(`*** edge ${edge} has no weight, setting to average weight ${weight} ***`)
             setWeight(edge, weight)
         }
     }
@@ -102,19 +113,19 @@ while ( PQsize() > 0 ) {
     }
     step(() => {
         announce(`node ${current_node} is closest to the start, distance is ${weight(current_node)}`)
-        speak("Type shift-G and follow predecessors to trace path back to start node.")
     })
     inTree[current_node] = true
     print(current_node)
     step(() => {
         if ( current_node != start_node ) {
-            color(current_node, DEFAULT_COLOR);
+            color(current_node, VISIT_COLOR);
             setShape(current_node, "star")
             if ( predecessorEdge[current_node] ) {
-                color(predecessorEdge[current_node], "blue")
+                color(predecessorEdge[current_node], TREE_COLOR)
                 highlight(predecessorEdge[current_node])
                 announce(`node ${current_node} added
                      with predecessor ${other(current_node, predecessorEdge[current_node])}`)
+                speak("Type shift-G and follow predecessors to trace path back to start node.")
             }
         }
     })
@@ -126,26 +137,25 @@ while ( PQsize() > 0 ) {
         const next_dist = current_dist + weight(edge)
         step(() => {
             showWeight(next_node)
-            color(edge, "violet")
+            color(edge, EXPLORE_COLOR)
             speak(`considering edge to node ${next_node}`)
         })
         if ( next_dist < weight(next_node) ) {
             step(() => {
+                highlight(edge)
                 if ( predecessorEdge[next_node] ) {
-                    color(predecessorEdge[next_node], DEFAULT_COLOR)
-                    color(edge, "green")
-                    highlight(edge)
+                    color(predecessorEdge[next_node], FORMER_COLOR)
+                    color(edge, NEW_COLOR)
                     announce(`Edge from ${source(edge)} to ${target(edge)} updates distance for ${next_node} to ${next_dist}`)
                 }
                 else {
                     announce(`Encountered ${next_node} for the first time, distance is ${next_dist}`)
-                    color(edge, "red")
+                    color(edge, FIRST_ENCOUNTER_COLOR)
                 }
                 predecessorEdge[next_node] = edge
                 setAttribute(next_node, "predecessor", current_node)
                 setWeight(next_node, next_dist)
                 nodePQ[next_node] = next_dist
-                speak("Type shift-G and follow predecessors to trace path back to start node.")
             })
         }
         else {
