@@ -57,6 +57,16 @@ function removeMin() {
     return min_node
 }
 
+/**
+ * to avoid speaking a long sequence of digits, round to nearest 1/10
+ */
+function round(number) {
+    return Math.round(number * 10) / 10
+}
+
+/**
+ * @returns rounded Euclidean distance
+ */
 function distance(node1, node2) {
     const x1 = getX(node1)
     const x2 = getX(node2)
@@ -65,13 +75,6 @@ function distance(node1, node2) {
     const xdiff = x1 - x2
     const ydiff = y1 - y2
     return round(Math.sqrt(xdiff * xdiff + ydiff * ydiff))
-}
-
-/**
- * to avoid speaking a long sequence of digits, round to nearest 1/10
- */
-function round(number) {
-    return Math.round(number * 10) / 10
 }
 
 step(() => {
@@ -96,16 +99,19 @@ step(() => {
 })
 
 const start = promptNode("Enter starting node:", " is an invalid node");
+step(() => {
+    speak(`Start node is ${start}`)
+    color(start, START_COLOR)
+})
 const destination = promptNode("Enter destination node:", " is an invalid node");
 step(() => {
-    speak(`Start node is ${start}, destination is ${destination}`)
-    color(start, START_COLOR)
+    speak(`destination is ${destination}`)
     color(destination, END_COLOR)
     for ( const node of getNodes() ) {
         setAttribute(node, "destination_distance", distance(node, destination))
     }
     setWeight(start, getAttribute(start, "destination_distance"))
-    speak(`Distance from start to destination is ${round(weight(start))}`)
+    speak(`Distance from start to destination is ${weight(start)}`)
     showWeight(start)
 })
 
@@ -144,15 +150,16 @@ while ( PQsize() > 0 ) {
         const predecessor_edge = getAttribute(next_node, "predecessor_edge")
         step(() => {
             showWeight(next_node)
-            const new_weight = weight(current_node) + weight(edge)
-             + getAttribute(start, "destination_distance") - getAttribute(start, "destination_distance")
+            // need to round because of addition/subtraction inaccuracy
+            const new_weight = round(weight(current_node) + weight(edge)
+             + getAttribute(start, "destination_distance") - getAttribute(start, "destination_distance"))
             color(edge, EXPLORE_COLOR)
             if ( new_weight < weight(next_node) ) {
                 if ( predecessor_edge ) {
                     color(predecessor_edge, FORMER_COLOR)
                     unhighlight(predecessor_edge)
                     color(edge, NEW_COLOR)
-                    announce(`Edge from ${source(edge)} to ${target(edge)} updates weight for ${next_node} to ${round(new_weight)}`)
+                    announce(`Edge from ${source(edge)} to ${target(edge)} updates weight for ${next_node} to ${new_weight}`)
                 }
                 else {
                     announce(`node ${next_node} seen for the first time`)
@@ -161,12 +168,11 @@ while ( PQsize() > 0 ) {
                 setAttribute(next_node, "predecessor_edge", edge)
                 setWeight(next_node, new_weight)
                 highlight(edge)
-                speak(`Weight of node ${next_node} is now ${round(new_weight)}`)
+                speak(`Weight of node ${next_node} is now ${new_weight}`)
                 nodePQ[next_node] = new_weight
             }
             else {
                 announce(`edge from node ${current_node} to ${next_node} does not yield a shorter path`)
-                // announce("edge " + edge + " does not yield a shorter path to node " + next_node)
                 uncolor(edge)
                 unhighlight(edge)
             }

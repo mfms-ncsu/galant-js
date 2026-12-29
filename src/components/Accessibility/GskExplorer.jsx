@@ -64,6 +64,7 @@ function parseAndRound(input) {
  */
 function attributesToString(prefix, element) {
     console.log(`-> attributesToString, prefix ${prefix}, element ${element.id}`)
+    console.log("attributes =", element.attributes)
     const parts = [prefix];
     for ( const attribute of element.attributes ) {
         const name = attribute[0];
@@ -74,6 +75,7 @@ function attributesToString(prefix, element) {
             value !== false &&
             value !== ""
         ) {
+            console.log("attribute =", attribute)
             if ( name === "weight" ) {
                 if ( ! element.attributes.get("weightHidden") ) {
                     parts.push(['weight', parseAndRound(value)]);
@@ -101,15 +103,17 @@ function attributesToString(prefix, element) {
 
 function getConnections(graph, nodeId) {
     const node = graph.nodes.get(nodeId);
-    if (!node) return [];
+    if ( ! node) return [];
+    const edgeMap = node.edges;
+    return [... edgeMap.values()]
 
-    return [...new Set(node.edges.values())].filter(edge => {
-        const neighborId = edge.source === nodeId
-            ? edge.target
-            : edge.source;
-        const neighbor = graph.nodes.get(neighborId);
-        return neighbor;
-    });
+    // return [...new Set(node.edges.values())].filter(edge => {
+    //     const neighborId = edge.source === nodeId
+    //         ? edge.target
+    //         : edge.source;
+    //     const neighbor = graph.nodes.get(neighborId);
+    //     return neighbor;
+    // });
 }
 
 export default function GskExplorer() {
