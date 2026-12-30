@@ -223,7 +223,7 @@ function shiftNodes(graph, changeManager, sortedLayer, nodeIndex, shiftRight) {
 function getEdge(graph, source, target) {
   verifyNodes(graph, source, target, `get edge ${source},${target}`);
   verifyGraph(graph);
-  return graph.edges.get(`${source},${target}`);
+  return graph.edges.get(getEdgeID(source, target));
 }
 
 /**
@@ -574,9 +574,9 @@ function getOppositeNode(graph, nodeId, edgeId) {
     );
 
   // Get the edge
-  let edge = graph.nodes.get(nodeId).edges.get(edgeId);
+  let edge = graph.edges.get(edgeId);
 
-  if (edge.source !== nodeId && edge.target !== nodeId) {
+  if ( edge.source !== nodeId && edge.target !== nodeId ) {
     throw new Error(`Cannot get the opposite node of ${nodeId} along edge ${edgeId} because ${nodeId} is not a node on edge ${edgeId}`);
   }
 
@@ -707,10 +707,10 @@ function addEdge(graph, changeManager, source, target, attributes) {
       edge.attributes.set(name, attributes[name]);
     }
     // Add edge to master list
-    draft.edges.set(`${source},${target}`, edge);
+    draft.edges.set(getEdgeID(source, target), edge);
     // Add the edge to both the source and target's adjacency lists
-    draft.nodes.get(source).edges.push(`${source},${target}`);
-    draft.nodes.get(target).edges.push(`${source},${target}`);
+    draft.nodes.get(source).edges.push(getEdgeID(source, target));
+    draft.nodes.get(target).edges.push(getEdgeID(source, target));
   });
 
   // Add the change object to the changeManager
@@ -796,19 +796,17 @@ function deleteEdge(graph, changeManager, source, target) {
   // Error checking
   verifyGraphChangeManager(graph, changeManager);
   verifyNodes(graph, source, target, "delete edge");
-  if (!graph.nodes.get(source).edges.has(`${source},${target}`)) {
+  if ( ! getEdge(graph, source, target) ) {
     throw new Error(`Cannot delete edge ${source},${target} because the edge does not exist`);
   }
 
   // Get a copy of the attributes
-  const attributes = graph.nodes
-    .get(source)
-    .edges.get(`${source},${target}`).attributes;
+  const attributes = getEdge(graph, source, target).attributes;
 
   const newGraph = produce(graph, (draft) => {
     // Delete the edge in the nodes
-    draft.nodes.get(source).edges.delete(`${source},${target}`);
-    draft.nodes.get(target).edges.delete(`${source},${target}`);
+    draft.nodes.get(source).edges.delete(getEdgeID(source, target));
+    draft.nodes.get(target).edges.delete(getEdgeID(source, target));
   });
 
   // Add the change object to the changeManager
@@ -865,9 +863,7 @@ function deleteNode(graph, changeManager, nodeId) {
           {
             source: edge.source,
             target: edge.target,
-            attributes: graph.nodes
-              .get(edge.source)
-              .edges.get(`${edge.source},${edge.target}`).attributes,
+            attributes: edge.attributes,
           },
           null
         )
@@ -1000,9 +996,7 @@ function redo(graph, changeManager) {
               );
             break;
           case "setEdgeAttribute":
-            draft.nodes
-              .get(change.current.source)
-              .edges.get(`${change.current.source},${change.current.target}`)
+            getEdge(draft, change.current.source, change.current.target)
               .attributes.set(
                 change.current.attribute.name,
                 change.current.attribute.value
@@ -1072,7 +1066,7 @@ function setEdgeAttribute(graph, changeManager, source, target, name, value) {
 
   const newGraph = produce(graph, (draft) => {
     // Get a reference to the edge
-    const edge = draft.edges.get(`${source},${target}`);
+    const edge = draft.getEdge(source, target);
 
     // Update the edge's attribute
     edge.attributes.set(name, value);
@@ -1087,8 +1081,7 @@ function setEdgeAttribute(graph, changeManager, source, target, name, value) {
         target: target,
         attribute: {
           name: name,
-          value: graph
-            .edges.get(`${source},${target}`)
+          value: getEdge(graph, source, target)
             .attributes.get(name),
         },
       },
@@ -1782,7 +1775,7 @@ function undo(graph, changeManager) {
               .get(change.previous.target)
               .edges.add(
                 `${change.previous.source},${change.previous.target}`)
-            let edge = draft.edges.get(`${change.previous.source},${change.previous.target}`);
+            let edge = getEdge(draft, change.previous.source, change.previous.target);
             change.previous.attributes.forEach((value, key) => {
               edge.attributes.set(key, value);
             });
@@ -1800,9 +1793,7 @@ function undo(graph, changeManager) {
               );
             break;
           case "setEdgeAttribute":
-            draft.nodes
-              .get(change.previous.source)
-              .edges.get(`${change.previous.source},${change.previous.target}`)
+            draft.getEdge(draft, change.previous.source, change.previous.target)
               .attributes.set(
                 change.previous.attribute.name,
                 change.previous.attribute.value
