@@ -13,8 +13,10 @@ export default class Graph {
   isDirected = false;
   /** Name of the graph */
   name;
-  /** Map of nodes in the graph (NodeId -> Node) */
+  /** Map of nodes in the graph (NodeId => Node) */
   nodes;
+  /** Map of edges (EdgeId => Edge), edge ids are of the form "source,target" */
+  edges;
   /** Node render size */
   nodeSize = 35;
   /** Object of x and y scales */
@@ -37,6 +39,7 @@ export default class Graph {
     this.type = type;
     this.name = name;
     this.nodes = new Map();
+    this.edges = new Map();
     this.comments = new Set();
     this.weightsInside = false;
     this.banner = new Banner();

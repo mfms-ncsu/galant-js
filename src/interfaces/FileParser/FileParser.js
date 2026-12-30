@@ -377,9 +377,12 @@ function addEdge(graph, source, target, attributes) {
         edge.attributes.set(name, attributes[name]);
     }
 
-    // Add the edge to both the source and target's adjacency lists
-    graph.nodes.get(source).edges.set(`${source},${target}`, edge);
-    graph.nodes.get(target).edges.set(`${source},${target}`, edge);
+    // Add the edge to both the source and target's adjacency lists (sets)
+    graph.nodes.get(source).edges.add(`${source},${target}`);
+    graph.nodes.get(target).edges.add(`${source},${target}`);
+
+    // add the edge to the graph's edge list
+    graph.edges.set(`${source},${target}`, edge);
 }
 
 /** Export an object containing the interface */

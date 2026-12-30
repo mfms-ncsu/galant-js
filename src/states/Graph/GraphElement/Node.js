@@ -56,7 +56,7 @@ export default class Node extends GraphElement {
         this.layer = layer;
         this.index = index;
 
-        // Create a map between adjacent nodes and their edge objects
-        this.edges = new Map();
+        // Create a set of id's of incident edges
+        this.edges = new Set();
     }
 }

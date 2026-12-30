@@ -214,33 +214,6 @@ function shiftNodes(graph, changeManager, sortedLayer, nodeIndex, shiftRight) {
  */
 
 /**
- * Gets all adjacent nodes for the given node.
- * @param {Graph} graph Graph on which to operate
- * @param {String} nodeId Node for which to check
- * @returns Array of adjacent nodes
- */
-function getAdjacentNodes(graph, nodeId) {
-  verifyGraph(graph);
-  let nodes = [];
-
-  // Check if the node exists
-  if (graph.nodes.has(nodeId)) {
-    graph.nodes.get(nodeId).edges.forEach((edge) => {
-      if (edge.source === nodeId) {
-        nodes.push(edge.target);
-      } else {
-        nodes.push(edge.source);
-      }
-    });
-
-    return nodes;
-  } else {
-    // If the node doesn't exist, throw an error
-    throw new Error("Cannot get adjacent nodes of node " + nodeId + " because the node does not exist");
-  }
-}
-
-/**
  * Gets the edge between the given source and target nodes.
  * @param {Graph} graph Graph on which to operate
  * @param {String} source Source node
@@ -250,8 +223,7 @@ function getAdjacentNodes(graph, nodeId) {
 function getEdge(graph, source, target) {
   verifyNodes(graph, source, target, `get edge ${source},${target}`);
   verifyGraph(graph);
-  const node = graph.nodes.get(source);
-  return node.edges.get(`${source},${target}`);
+  return graph.edges.get(`${source},${target}`);
 }
 
 /**
@@ -300,7 +272,7 @@ function getEdgeBetween(graph, source, target) {
  */
 function getEdgeIDBetween(graph, source, target) {
   const edge = getEdgeBetween(graph, source, target);
-  return getEdgeID(graph, edge);
+  return getEdgeID(edge);
 }
 
 /**
@@ -323,7 +295,7 @@ function edgeExists(graph, source, target) {
  * @param {Edge} edge the edge to return the id of
  * @return {String} the Id of the given edge
  */
-function getEdgeID(graph, edge) {
+function getEdgeID(edge) {
     if (edge === undefined) {
         return undefined;
     }
@@ -370,12 +342,38 @@ function getIncidentEdges(graph, nodeId) {
   verifyGraph(graph);
   // Check if the node exists
   if (graph.nodes.has(nodeId)) {
-    // If it does, return an array of all of its edges
-    return [...graph.nodes.get(nodeId).edges.keys()];
+    // If it does, return an array of all of its edges (originally a set)
+    return [...graph.nodes.get(nodeId).edges];
   }
 
   // If the node doesn't exist, throw an error
   throw new Error("Cannot get incident edges of node " + nodeId + " because no node with this id exists in the graph");
+}
+
+/**
+ * Gets all adjacent nodes for the given node.
+ * @param {Graph} graph Graph on which to operate
+ * @param {String} nodeId Node for which to check
+ * @returns Array of adjacent nodes
+ */
+function getAdjacentNodes(graph, nodeId) {
+  verifyGraph(graph);
+  // Check if the node exists
+  if ( ! graph.nodes.has(nodeId) ) {
+    throw new Error("Cannot get adjacent nodes of node " + nodeId + " because the node does not exist");
+  }
+  const incidentEdges = getIncidentEdges(graph, nodeId);
+  let adjacentNodes = [];
+  for ( const edgeId of incidentEdges ) {
+    const edge = graph.get.edges(edgeId);
+    if ( nodeId === edge.source ) {
+      adjacentNodes.push(edge.target);
+    }
+    else {
+      adjacentNodes.push(edge.source);
+    }
+  }
+  return adjacentNodes;
 }
 
 /**
@@ -392,23 +390,61 @@ function getIncomingEdges(graph, target) {
     throw new Error("Cannot get incoming edges of node " + target + " because no node with this id exists in the graph");
   }
 
+  const allIncident = getIncidentEdges(graph, target);
   // Get all edges if undirected
   if ( ! graph.isDirected ) {
-    return getIncidentEdges(graph, target);
+    return allIncident;
+  }
+  return allIncident.filter(
+    edgeId => graph.edges.get(edgeId).target === target
+  );
+}
+
+/**
+ * Gets all edges ougoing from the given node.
+ * @param {Graph} graph Graph on which to operate
+ * @param {String} source Source node id
+ * @returns Array of edges outgoing from source, undefined if source doesn't exist
+ */
+function getOutgoingEdges(graph, source) {
+  verifyGraph(graph);
+  // Return undefined if the node doesn't exist
+  if ( ! graph.nodes.has(source) ) {
+    throw new Error("Cannot get outgoing edges of node " + source + " because no node with this id exists in the graph");
   }
 
-  // Keep an array of edges
-  const edges = [];
+  const allIncident = getIncidentEdges(graph, source);
+  // Get all edges if undirected
+  if ( ! graph.isDirected ) {
+    return allIncident;
+  }
+  return allIncident.filter(
+    edgeId => graph.edges.get(edgeId).source === source
+  );
+}
 
-  // Iterate over all edges
-  graph.nodes.get(target).edges.forEach((edge, key) => {
-    // Only push if the given node is the target
-    if (edge.target === target) {
-      edges.push(key);
-    }
-  });
+/**
+ * Gets all nodes outgoing from the given node.
+ * @param {Graph} graph Graph on which to operate
+ * @param {String} source Node to check
+ * @returns Array of outgoing nodes
+ */
+function getOutgoingNodes(graph, source) {
+  verifyGraph(graph);
+  // Throw an error if the node doesn't exist
+  if ( ! graph.nodes.has(target)) {
+    throw new Error("Cannot get incoming nodes of node " + target + " because no node with this id exists in the graph");
+  }
 
-  return edges;
+  // Get all nodes if undirected
+  if ( ! graph.isDirected ) {
+    return getAdjacentNodes(graph, source);
+  }
+  // otherwise use outgoing edges
+  const outgoing = getOutgoingEdges(graph, node);
+  return outgoing.map(edgeId => 
+    graph.get.edges(edgeId).target
+  );
 }
 
 /**
@@ -419,27 +455,21 @@ function getIncomingEdges(graph, target) {
  */
 function getIncomingNodes(graph, target) {
   verifyGraph(graph);
-  
   // Throw an error if the node doesn't exist
-  if (!graph.nodes.has(target)) {
+  if ( ! graph.nodes.has(target)) {
     throw new Error("Cannot get incoming nodes of node " + target + " because no node with this id exists in the graph");
   }
-  
-  // Get all nodes if undirected
+
+  // Get all adjacent nodes if undirected
   if ( ! graph.isDirected ) {
     return getAdjacentNodes(graph, target);
   }
 
-  let nodes = [];
-
-  // Check if the node exists
-  graph.nodes.get(target).edges.forEach((edge) => {
-    if (edge.target === target) {
-      nodes.push(edge.source);
-    }
-  });
-
-  return nodes;
+  // otherwise use incoming edges
+  const incoming = getIncomingEdges(graph, node);
+  return incoming.map(edgeId => 
+    graph.get.edges(edgeId).source
+  );
 }
 
 /**
@@ -554,69 +584,7 @@ function getOppositeNode(graph, nodeId, edgeId) {
   return edge.source === nodeId ? edge.target : edge.source;
 }
 
-/**
- * Gets all edges ougoing from the given node.
- * @param {Graph} graph Graph on which to operate
- * @param {String} source Source node id
- * @returns Array of edges outgoing from source, undefined if source doesn't exist
- */
-function getOutgoingEdges(graph, source) {
-  verifyGraph(graph);
-  // Return undefined if the node doesn't exist
-  if ( ! graph.nodes.has(source) ) {
-    throw new Error("Cannot get outgoing edges of node " + source + " because no node with this id exists in the graph");
-  }
-
-  // Get all edges if undirected
-  if ( ! graph.isDirected ) {
-    return getIncidentEdges(graph, source);
-  }
-
-  // Keep an array of edges
-  const edges = [];
-
-  // Iterate over all edges
-  graph.nodes.get(source).edges.forEach((edge, key) => {
-    // Only push if the given node is the source
-    if (edge.source === source) {
-      edges.push(key);
-    }
-  });
-
-  return edges;
-}
-
-/**
- * Gets all nodes outgoing from the given node.
- * @param {Graph} graph Graph on which to operate
- * @param {String} source Node to check
- * @returns Array of outgoing nodes
- */
-function getOutgoingNodes(graph, source) {
-  verifyGraph(graph);
-  // Get all nodes if undirected
-  if ( ! graph.isDirected ) {
-    return getAdjacentNodes(graph, source);
-  }
-
-  let nodes = [];
-
-  // Check if the node exists
-  if (graph.nodes.has(source)) {
-    graph.nodes.get(source).edges.forEach((edge) => {
-      if (edge.source === source) {
-        nodes.push(edge.target);
-      }
-    });
-
-    return nodes;
-  } else {
-    // If the node doesn't exist, throw an error
-    throw new Error("Cannot get the outgoing nodes of node " + source + " because no such node exists in the graph");
-  }
-}
-
-//TODO: Implement x and y scales.
+// @todo Implement x and y scales ??
 /**
  * Calculates the scalar for the given graph to equalize its size.
  * @param {Graph} graph Graph on which to operate
@@ -738,10 +706,11 @@ function addEdge(graph, changeManager, source, target, attributes) {
     for ( let name in attributes ) {
       edge.attributes.set(name, attributes[name]);
     }
-
+    // Add edge to master list
+    draft.edges.set(`${source},${target}`, edge);
     // Add the edge to both the source and target's adjacency lists
-    draft.nodes.get(source).edges.set(`${source},${target}`, edge);
-    draft.nodes.get(target).edges.set(`${source},${target}`, edge);
+    draft.nodes.get(source).edges.push(`${source},${target}`);
+    draft.nodes.get(target).edges.push(`${source},${target}`);
   });
 
   // Add the change object to the changeManager
@@ -880,19 +849,14 @@ function deleteNode(graph, changeManager, nodeId) {
   const changeObjects = [];
 
   const newGraph = produce(graph, (draft) => {
-    // Get a reference to the node
-    const node = draft.nodes.get(nodeId);
-
     // Delete each edge and push the change objects into the array
-    node.edges.forEach((edge) => {
-      // Delete the edge in the nodes
-      draft.nodes
-        .get(edge.source)
-        .edges.delete(`${edge.source},${edge.target}`);
-      draft.nodes
-        .get(edge.target)
-        .edges.delete(`${edge.source},${edge.target}`);
-
+    graph.edges.forEach((edgeId) => {
+      // Delete the edge from the master list
+      draft.edges.delete(edgeId);
+      // Delete the edge in the edge lists of both nodes
+      const edge = graph.edges.get(edgeId);
+      draft.nodes.get(edge.source).delete(edgeId);
+      draft.nodes.get(edge.target).delete(edgeId);
       // Push the change object
       // Get the attributes from graph instead of draft so they aren't immer-ized
       changeObjects.push(
@@ -997,20 +961,21 @@ function redo(graph, changeManager) {
             draft.nodes.delete(change.previous.id);
             break;
           case "addEdge":
+            draft.edges.set(
+                `${change.current.source},${change.current.target}`,
+                new Edge(change.current.source, change.current.target)
+              );
             draft.nodes
               .get(change.current.source)
-              .edges.set(
-                `${change.current.source},${change.current.target}`,
-                new Edge(change.current.source, change.current.target)
-              );
+              .edges.add(
+                `${change.current.source},${change.current.target}`)
             draft.nodes
               .get(change.current.target)
-              .edges.set(
-                `${change.current.source},${change.current.target}`,
-                new Edge(change.current.source, change.current.target)
-              );
+              .edges.add(
+                `${change.current.source},${change.current.target}`)
             break;
           case "deleteEdge":
+            draft.edges.delete(`${change.previous.source},${change.previous.target}`)
             draft.nodes
               .get(change.previous.source)
               .edges.delete(
@@ -1101,12 +1066,13 @@ function revert(graph, changeManager) {
  *       The change is not reflected in the edge as it appears to the target!
  */
 function setEdgeAttribute(graph, changeManager, source, target, name, value) {
+  console.log(`-> setEdgeAttribute, edge id = ${nodeId}, attribute = ${name}, value = ${value}`);
   // Error checking
   verifyNodes(graph, source, target, "set attribute of edge");
 
   const newGraph = produce(graph, (draft) => {
     // Get a reference to the edge
-    const edge = draft.nodes.get(source).edges.get(`${source},${target}`);
+    const edge = draft.edges.get(`${source},${target}`);
 
     // Update the edge's attribute
     edge.attributes.set(name, value);
@@ -1121,8 +1087,7 @@ function setEdgeAttribute(graph, changeManager, source, target, name, value) {
         target: target,
         attribute: {
           name: name,
-          value: graph.nodes
-            .get(source)
+          value: graph
             .edges.get(`${source},${target}`)
             .attributes.get(name),
         },
@@ -1137,7 +1102,7 @@ function setEdgeAttribute(graph, changeManager, source, target, name, value) {
       }
     ),
   ]);
-
+  console.log(`<- setEdgeAttribute`)
   // Return mutated graph and change manager to trigger re-render
   return [newGraph, newChangeManager];
 }
@@ -1157,44 +1122,35 @@ function setEdgeAttributeAll(graph, changeManager, name, value) {
 
   const newGraph = produce(graph, (draft) => {
     // Loop over each edge
-    draft.nodes.forEach((node) => {
-      node.edges.forEach((edge) => {
-        if (edge.source === node.id) {
-          // Set the attribute
-          edge.attributes.set(name, value);
-        }
-      });
+    draft.edges.forEach((edge) => {
+      edge.attributes.set(name, value);
     });
   });
 
   // Loop over each edge
-  graph.nodes.forEach((node) => {
-    node.edges.forEach((edge) => {
-      if (edge.source === node.id) {
-        // Push a new change object
-        changeObjects.push(
-          new ChangeObject(
-            "setEdgeAttribute",
-            {
-              source: edge.source,
-              target: edge.target,
-              attribute: {
-                name: name,
-                value: edge.attributes.get(name),
-              },
-            },
-            {
-              source: edge.source,
-              target: edge.target,
-              attribute: {
-                name: name,
-                value: value,
-              },
-            }
-          )
-        );
-      }
-    });
+  graph.edges.forEach((edge) => {
+    // Push a new change object
+    changeObjects.push(
+      new ChangeObject(
+        "setEdgeAttribute",
+        {
+          source: edge.source,
+          target: edge.target,
+          attribute: {
+            name: name,
+              value: edge.attributes.get(name),
+          }
+        },
+        {
+          source: edge.source,
+          target: edge.target,
+          attribute: {
+            name: name,
+            value: value,
+          },
+        }
+      )
+    );
   });
 
   // Add the change objects to the change manager
@@ -1245,7 +1201,6 @@ function setWeightsInside(graph, weightsInside) {
  */
 function setNodeAttribute(graph, changeManager, nodeId, name, value) {
   verifyGraphChangeManager(graph, changeManager);
-  console.log(`-> setNodeAttribute, node = ${nodeId}, attribute = ${name}, value = ${value}`);
   if ( ! graph.nodes.has(nodeId) ) {
     throw new Error(
       "Cannot set attribute of node " +
@@ -1279,8 +1234,6 @@ function setNodeAttribute(graph, changeManager, nodeId, name, value) {
       }
     ),
   ]);
-
-  console.log(`<- setNodeAttribute`)
   // Return mutated graph and change manager to trigger re-render
   return [newGraph, newChangeManager];
 }
@@ -1679,9 +1632,6 @@ function toString(graph, algorithmName = "No Algorithm Running") {
     content += `${comment}\n`;
   })
 
-  // Add a comment with the current algorithm 
-  content += `c Current Algorithm: ${algorithmName}\n\n`;
-
   // Loop over each node
   // Sort by sequence number first
     // use sequence numbers to determine the order of appearance for nodes
@@ -1712,9 +1662,6 @@ function toString(graph, algorithmName = "No Algorithm Running") {
       node.attributes.get("weight") !== undefined
         ? ` ${node.attributes.get("weight")}`
         : "";
-    
-        
-
     // Add the node line
     if (graph.type === "layered") {
         // Add the node line
@@ -1739,22 +1686,21 @@ function toString(graph, algorithmName = "No Algorithm Running") {
   });
 
   // Loop over each edge
-  graph.nodes.forEach((node) => {
-    node.edges.forEach((edge) => {
-      if (edge.source === node.id) {
-        // Get the attributes string
-        let attributesString =
-          " " +
-          [...edge.attributes.entries()]
-            .filter(
-              ([key, value]) =>
-                key !== "weight" &&
-                value !== undefined &&
-                value !== false &&
-                value !== ""
+  graph.edges.forEach((edge) => {
+    if (edge.source === node.id) {
+      // Get the attributes string
+      let attributesString =
+        " " +
+        [...edge.attributes.entries()]
+          .filter(
+            ([key, value]) =>
+              key !== "weight" &&
+              value !== undefined &&
+              value !== false &&
+              value !== ""
             )
-            .map(([key, value]) => `${key}:${value}`)
-            .join(" ");
+          .map(([key, value]) => `${key}:${value}`)
+          .join(" ");
 
         // Get the weight string
         let weightString =
@@ -1766,8 +1712,6 @@ function toString(graph, algorithmName = "No Algorithm Running") {
         content += `e ${edge.source} ${edge.target}${weightString}${attributesString}\n`;
       }
     });
-  });
-
   // Return the string
   return content;
 }
@@ -1812,6 +1756,9 @@ function undo(graph, changeManager) {
             });
             break;
           case "addEdge":
+            draft.edges.delete(
+                `${change.current.source},${change.current.target}`
+            );
             draft.nodes
               .get(change.current.source)
               .edges.delete(
@@ -1824,21 +1771,18 @@ function undo(graph, changeManager) {
               );
             break;
           case "deleteEdge":
+            draft.edges.set(`${change.previous.source},${change.previous.target}`,
+              new Edge(change.previous.source, change.previous.target)
+            );
             draft.nodes
               .get(change.previous.source)
-              .edges.set(
-                `${change.previous.source},${change.previous.target}`,
-                new Edge(change.previous.source, change.previous.target)
-              );
+              .edges.add(
+                `${change.previous.source},${change.previous.target}`);
             draft.nodes
               .get(change.previous.target)
-              .edges.set(
-                `${change.previous.source},${change.previous.target}`,
-                new Edge(change.previous.source, change.previous.target)
-              );
-            let edge = draft.nodes
-              .get(change.previous.source)
-              .edges.get(`${change.previous.source},${change.previous.target}`);
+              .edges.add(
+                `${change.previous.source},${change.previous.target}`)
+            let edge = draft.edges.get(`${change.previous.source},${change.previous.target}`);
             change.previous.attributes.forEach((value, key) => {
               edge.attributes.set(key, value);
             });
