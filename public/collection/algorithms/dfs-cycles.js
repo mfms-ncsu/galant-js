@@ -16,6 +16,7 @@ description(
     + " and are used to determine the type of each edge.\n"
     + "Depthfirst search has many applications: the simplest of these is finding cycles in a graph.\n"
     + "If the graph is directed, the cycle must follow edge directions."
+    + "\nTo change from undirected to directed or vice versa, hit 'd' and reload the algorithm."
 )
 
 /**
@@ -24,16 +25,18 @@ description(
  * the cycle consists of tree edges from back_edge_source to back_edge_target,
  *  reversed, i.e., traced toward the tree root
  * followed by the back edge
+ * since this is the reverse of the desired order for a directed graph,
+ * nodes must be added to the front of the list using unshift()
  */
 function trace_cycle(back_edge_source, back_edge_target) {
     let current = back_edge_source
     let cycle = []
     while ( current !== back_edge_target ) {
-        cycle.push(current)
+        cycle.unshift(current)
         current = getAttribute(current, "tree_parent")
     }
-    cycle.push(back_edge_target)
-    cycle.push(back_edge_source)
+    cycle.unshift(back_edge_target)
+    cycle.unshift(back_edge_source)
     return cycle
 }
 
@@ -50,10 +53,13 @@ step(() => {
 
 // let user choose another starting node if there are remaining unreachable nodes
 let unvisited = new Set(getNodes());
+let start = promptNodeFrom("Enter start node:", unvisited);
 while ( unvisited.size > 0 ) {
-    const start = promptNodeFrom("Enter start node:", unvisited);
-    visit(start);
+    visit(start)
+    if ( unvisited.size == 0 ) break
+    start = promptNodeFrom("Some nodes have not been visited. Enter another start node:", unvisited);
 }
+announce("Algorithm done. All nodes have been visited")
 
 function visit(node) {
     unvisited.delete(node);

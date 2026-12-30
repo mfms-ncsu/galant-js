@@ -65,7 +65,7 @@ function round(number) {
 }
 
 /**
- * @returns rounded Euclidean distance
+ * @returns the Euclidean distance, rounded to the nearest 1/10
  */
 function distance(node1, node2) {
     const x1 = getX(node1)

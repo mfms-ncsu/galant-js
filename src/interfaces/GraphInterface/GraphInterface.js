@@ -388,7 +388,7 @@ function getIncomingEdges(graph, target) {
   verifyGraph(graph);
 
   // Throw an error if the node doesn't exist
-  if (!graph.nodes.has(target)) {
+  if ( ! graph.nodes.has(target) ) {
     throw new Error("Cannot get incoming edges of node " + target + " because no node with this id exists in the graph");
   }
 
@@ -563,7 +563,7 @@ function getOppositeNode(graph, nodeId, edgeId) {
 function getOutgoingEdges(graph, source) {
   verifyGraph(graph);
   // Return undefined if the node doesn't exist
-  if (!graph.nodes.has(source)) {
+  if ( ! graph.nodes.has(source) ) {
     throw new Error("Cannot get outgoing edges of node " + source + " because no node with this id exists in the graph");
   }
 
@@ -1096,6 +1096,9 @@ function revert(graph, changeManager) {
  * @param {String} name Name of the attribute to set
  * @param {Object} value Balue to set for the attribute
  * @returns Updated graph and change manager
+ * @todo Apparently the change occurs only in the edge as it appears in the list
+ *       of edges for the source!
+ *       The change is not reflected in the edge as it appears to the target!
  */
 function setEdgeAttribute(graph, changeManager, source, target, name, value) {
   // Error checking

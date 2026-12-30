@@ -47,20 +47,16 @@ function removeMin() {
 }
 
 /**
- * @return the average weight of the edges, ignoring edges with no weight,
- * and those with non-positive weight.
- * if there are no edges with positive weight, returns 1
+ * @returns the Euclidean distance, rounded to the nearest integer
  */
-function averageWeight() {
-    let totalWeight = 0;
-    let count = 0;
-    for ( const edge of getEdges() ) {
-        if ( hasWeight(edge) && weight(edge) > 0 ) {
-            totalWeight += weight(edge);
-            count++;
-        }
-    }
-    return count > 0 ? totalWeight / count : 1;
+function distance(node1, node2) {
+    const x1 = getX(node1)
+    const x2 = getX(node2)
+    const y1 = getY(node1)
+    const y2 = getY(node2)
+    const xdiff = x1 - x2
+    const ydiff = y1 - y2
+    return Math.round(Math.sqrt(xdiff * xdiff + ydiff * ydiff))
 }
 
 description("Dijkstra’s algorithm finds the shortest path from a start node to every other node in the network."
@@ -82,9 +78,9 @@ step(() => {
 
     for ( const edge of getEdges() ) {
         if ( ! hasWeight(edge) ) {
-            const weight = averageWeight()
-            display(`*** edge ${edge} has no weight, setting to average weight ${weight} ***`)
-            setWeight(edge, weight)
+            const assignedWeight = setWeight(edge, distance(source(edge), target(edge)))
+            display(`edge ${edge} has no weight, setting to ${assignedWeight}`)
+            setWeight(edge, assignedWeight)
         }
     }
     hideAllNodeWeights()    

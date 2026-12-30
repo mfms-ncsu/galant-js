@@ -1,5 +1,5 @@
 /**
- * animation of Kruskal's minimum spanning tree algorithm
+ * An animation of Kruskal's greedy minimum spanning tree algorithm.
  */
 
 let parent = {}     // parent pointers for disjoint set structure
@@ -57,6 +57,19 @@ function list_all(the_node) {
     return component_list
 }
 
+/**
+ * @returns the Euclidean distance, rounded to the nearest integer
+ */
+function distance(node1, node2) {
+    const x1 = getX(node1)
+    const x2 = getX(node2)
+    const y1 = getY(node1)
+    const y2 = getY(node2)
+    const xdiff = x1 - x2
+    const ydiff = y1 - y2
+    return Math.round(Math.sqrt(xdiff * xdiff + ydiff * ydiff))
+}
+
 description(
     "Kruskal's algorithm finds a minimum cost network that connects all nodes of the graph.\n"
     + "It is greedy in the sense that it always chooses the lowest cost edge among those not yet considered.\n"
@@ -71,13 +84,16 @@ step(() => {
 
     for ( const edge of getEdges() ) {
         if ( ! hasWeight(edge) ) {
-            // setWeight(edge, euclidian(edge));
-            display(`edge ${edge} has no weight, setting to 1`)
-            setWeight(edge, 1)
+            const assignedWeight = setWeight(edge, distance(source(edge), target(edge)))
+            display(`edge ${edge} has no weight, setting to ${assignedWeight}`)
+            setWeight(edge, assignedWeight)
         }
     }
 })
 
+/**
+ * comparison function used to sort edges by weight
+ */
 function byWeight(edge_1, edge_2) {
     return weight(edge_1) - weight(edge_2)
 }
@@ -93,7 +109,7 @@ for ( const edge of edgeList ) {
     const s = source(edge)
     const t = target(edge)
     step(() => {
-        speak(`considering edge between ${s} and ${t}`)
+        speak(`considering edge of weight ${weight(edge)} between ${s} and ${t}`)
         color(edge, "red")
         setShape(s, "star")
         setShape(t, "star")
@@ -113,8 +129,8 @@ for ( const edge of edgeList ) {
             numForestEdges++
             union(s, t)
             speak(`edge between ${s} and ${t} added.`)
-            speak("nodes " + list_all(s) + " are now connected")
             announce(`current network has weight ${totalWeight}`)
+            speak("nodes " + list_all(s) + " are now connected")
         }
         setShape(s, "ellipse")
         setShape(t, "ellipse")
