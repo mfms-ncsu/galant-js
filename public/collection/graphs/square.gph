@@ -1,0 +1,11 @@
+c A square with a diagonal.
+g 4 5
+n alpha 1 1
+n beta 2 1
+n gamma 2 2
+n delta 1 2
+e alpha beta 3
+e beta gamma 1
+e gamma delta 2
+e delta alpha 4
+e delta beta 1 0.5

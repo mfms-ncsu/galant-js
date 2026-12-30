@@ -59,6 +59,7 @@ while ( queue.length > 0 ) {
             }
             else { // have not visited node
                 step(() => {
+                    speak(`node ${next} has not been visited`)
                     queueNode(next, weight(current) + 1);
                     color(edge, "blue");
                     highlight(edge)
@@ -67,4 +68,4 @@ while ( queue.length > 0 ) {
         }
     }
 }
-announce("Algorithm finished: all reachable nodes have been visited")
+announce("Algorithm finished: all nodes reachable from start have been visited")

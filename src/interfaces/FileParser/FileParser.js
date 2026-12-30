@@ -193,7 +193,7 @@ function parseAttributes(tokens, startingIndex) {
         if (pair.length === 2) {
             attributes[pair[0]] = pair[1];
         } else {
-            throw new Error(`${lineNumber}: malformed attribute string '${tokens[tokenIndex]}'`)
+            throw new Error(`Line ${lineNumber} - malformed attribute string '${tokens[tokenIndex]}'`)
         }
     }
 
@@ -237,7 +237,7 @@ function parseLine(graph, line) {
             return;
         default:
             // If the line starts with an unrecognized character, throw an error
-            throw new Error(`${lineNumber}: expected line to begin with one of [n,e,c,g,t,r,b], got '${tokens[0]}'`);
+            throw new Error(`Line ${lineNumber} - expected line to begin with one of [n,e,c,g,t,r,b], got '${tokens[0]}'`);
     }
 }
 
@@ -262,11 +262,11 @@ function parseNode(graph, tokens) {
     // Get the necessary tokens to create a node
     const id = tokens[1];
     if ( ! isNumeric(tokens[2]) ) {
-        throw new Error(`${lineNumber}: missing or malformed x coordinate '${tokens[2]}' for node ${id}`)
+        throw new Error(`Line ${lineNumber} - missing or malformed x coordinate '${tokens[2]}' for node ${id}`)
     }
     const x = parseFloat(tokens[2]);
     if ( ! isNumeric(tokens[3] ) ) {
-        throw new Error(`${lineNumber}: missing or malformed y coordinate '${tokens[3]}' for node ${id}`)
+        throw new Error(`Line ${lineNumber} - missing or malformed y coordinate '${tokens[3]}' for node ${id}`)
     }
     const y = parseFloat(tokens[3]);
     
@@ -288,7 +288,7 @@ function parseNode(graph, tokens) {
 function addNode(graph, x, y, nodeId, attributes) {
     // Throw an error if the id is a duplicate
     if (nodeId && graph.nodes.has(nodeId)) {
-        throw new Error(`${lineNumber}: cannot add node with duplicate ID ${nodeId}`);
+        throw new Error(`Line ${lineNumber} - cannot add node with duplicate ID ${nodeId}`);
     }
 
     // If the nodeId argument is passed, use that, otherwise generate an id
@@ -346,14 +346,14 @@ function parseEdge(graph, tokens) {
 function addEdge(graph, source, target, attributes) {
     // Error checking
     if ( ! graph.nodes.has(source) && ! graph.nodes.has(target) )
-        throw new Error(`${lineNumber}: cannot create edge because neither the source (${source}) nor the target (${target}) node exist in the graph`);
+        throw new Error(`Line ${lineNumber} - cannot create edge because neither the source (${source}) nor the target (${target}) node exist in the graph`);
     if ( ! graph.nodes.has(source))
-        throw new Error(`${lineNumber}: cannot create edge because the source node (${source}) does not exist in the graph`);
+        throw new Error(`Line ${lineNumber} - cannot create edge because the source node (${source}) does not exist in the graph`);
     if ( ! graph.nodes.has(target) )
-        throw new Error(`${lineNumber}: cannot create edge because the target node (${target}) does not exist in the graph`);
+        throw new Error(`Line ${lineNumber} - cannot create edge because the target node (${target}) does not exist in the graph`);
     const sourceNode = graph.nodes.get(source)
     if ( sourceNode.edges.get(`${source},${target}`) !== undefined ) {
-        throw new Error(`${lineNumber}: edge from ${source} to ${target} already exists`)
+        throw new Error(`Line ${lineNumber} - edge from ${source} to ${target} already exists`)
     }
 
     // additional error handling for layered graphs
@@ -362,10 +362,10 @@ function addEdge(graph, source, target, attributes) {
         const targetLayer = graph.nodes.get(target).layer
 
         if ( sourceLayer === targetLayer ) {
-            throw new Error(`${lineNumber}: edge ${source},${target} connects nodes on same layer`)
+            throw new Error(`Line ${lineNumber} - edge ${source},${target} connects nodes on same layer`)
         }
         if ( targetLayer !== sourceLayer + 1 ) {
-            throw new Error(`${lineNumber}: edge ${source},${target} connects nodes on non-adjacent layers`)
+            throw new Error(`Line ${lineNumber} - edge ${source},${target} connects nodes on non-adjacent layers`)
         }
     }
 

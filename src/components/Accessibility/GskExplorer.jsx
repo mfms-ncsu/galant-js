@@ -106,7 +106,7 @@ function getConnections(graph, nodeId) {
     console.log("-> getConnections", node)
     if ( ! node) return [];
     const edgeMap = node.edges;
-    const toReturn = [... edgeMap.values()];
+    const toReturn = [...edgeMap.values()];
     console.log("<- getConnections", toReturn) 
     return toReturn;
 

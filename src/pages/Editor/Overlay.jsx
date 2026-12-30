@@ -65,9 +65,9 @@ function LoadButton({ tab, editorType }) {
             }, 3000);
             window.close();
         } catch (e) {
-            const message = "The file could not be loaded. Check its contents in the editor, then choose Load again.";
-            setLoadError(message + " Details: " + e.message);
-            SharedWorker.postMessage({ message: "load-error", payload: message });
+            const message = "The file could not be loaded: ";
+            setLoadError(message + e.message);
+            SharedWorker.postMessage({ message: "load-error", payload: message + e.message});
         }
     }
 
