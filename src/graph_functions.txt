@@ -1,0 +1,80 @@
+ * Graphs are passed in as arguments to the functions and a value is returned. If
+ * --------- HELPERS -----------
+function generateId(graph) {
+function generateSequenceNumber() {
+function resetSequenceNumbers() {
+function getEdgeID(edge) {
+function getTarget(graph, edgeId) {
+function getSource(graph, edgeId) {
+function getEdge(graph, source, target) {
+ * -------- ERROR CHECKING WITHH USEFUL MESSAGES ------------
+function verifyNodes(graph, source, target, action) {
+function verifyGraph(graph) {
+function verifyChangeManager(changeManager) {
+function verifyGraphChangeManager(graph, changeManager) {
+ * ------------ CHANGE MANAGER FUNCTIONS ----------------
+ * Bonus: These functions could be called from FileParser
+function recordChange(changeManager, change) {
+function startRecording(changeManager) {
+function endRecording(changeManager) {
+function undo(graph, changeManager) {
+function redo(graph, changeManager) {
+function revert(graph, changeManager) {
+ * --------------- LAYERED GRAPH FUNCTIONS -------------------
+/** Recursive function to shift nodes on a layer to the right or left to resolve overlap
+function shiftNodes(graph, changeManager, sortedLayer, nodeIndex, shiftRight) {
+function setNodePositionLayered(graph, changeManager, nodeId, x) {
+ * ------------- GETTERS --------------
+function getFileName(graph) {
+ * ----- Attribute getters ---------
+function getNodeAttribute(graph, nodeId, name) {
+function getEdgeAttribute(graph, source, target, name) {
+ * --------- Graph topology getters -----------
+function getEdgeBetween(graph, source, target) {
+function getEdgeIDBetween(graph, source, target) {
+ * The primary purpose of this function is as a guard against addEdge
+function edgeExists(graph, source, target) {
+function getEdgeIds(graph) {
+function getNumberOfEdges(graph) {
+function getNumberOfNodes(graph) {
+function getIncidentEdges(graph, nodeId) {
+function getAdjacentNodes(graph, nodeId) {
+function getIncomingEdges(graph, target) { 
+function getOutgoingEdges(graph, source) {
+function getOutgoingNodes(graph, source) {
+function getIncomingNodes(graph, target) {
+function getNodes(graph) {
+function getNodeIds(graph) {
+function getOppositeNode(graph, nodeId, edgeId) {
+ * ---------- Geometric (position-related) attributes --------
+function getNodePosition(graph, nodeId) {
+function getScalar(graph) {
+function getBannerText(graph) {
+ * --------- SETTERS --------------
+ * ------------ Addition and deletion ---------
+function addEdge(graph, changeManager, source, target, attributes) {
+function addNode(graph, changeManager, x, y, nodeId, attributes) {
+function deleteEdge(graph, changeManager, source, target) {
+function deleteNode(graph, changeManager, nodeId) {
+ * --------- setting attributes ----------
+function setEdgeAttribute(graph, changeManager, source, target, name, value) {
+function setEdgeAttributeAll(graph, changeManager, name, value) {
+function setNodeAttribute(graph, changeManager, nodeId, name, value) {
+function setNodeAttributeAll(graph, changeManager, name, value) {
+ * ------------ Graph topology setters
+function setDirected(graph, isDirected) {
+function isDirected(graph) {
+ * --------- Setters for graph geometry -------
+function setNodePosition(graph, changeManager, nodeId, x, y) {
+  // Defer to the "setNodePositionLayered" function for layered graphs
+ *  -------- setters for display during algorithm execution
+function setWeightsInside(graph, weightsInside) {
+function setNodeSize(graph, nodeSize) {
+function setBannerText(graph, changeManager, text, shouldSpeak = false) {
+function clearBannerText(graph, changeManager) {
+function setShowEdgeLabels(graph, showEdgeLabels) {
+function setShowEdgeWeights(graph, showEdgeWeights) {
+function setShowNodeLabels(graph, showNodeLabels) {
+function setShowNodeWeights(graph, showNodeWeights) {
+ * ------ Miscellaneous ----
+function toString(graph) {

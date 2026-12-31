@@ -21,9 +21,7 @@ enableMapSet();
  */
 
 /**
- ***********
- * HELPERS *
- ***********
+ * --------- HELPERS -----------
  */
 
 /**
@@ -39,6 +37,12 @@ function generateId(graph) {
 
 let latestIdNumber = 0;
 
+/**
+ * @returns a new sequence number
+ * Sequence numbers are used to guide the left to right ordering of nodes in a tree.
+ * The easiest way to enforce a new ordering is to generate new sequence numbers
+ *  for the nodes involved.
+ */
 function generateSequenceNumber() {
   return currentSequenceNumber++
 }
@@ -48,6 +52,127 @@ function resetSequenceNumbers() {
 }
 
 let currentSequenceNumber = 0
+
+/**
+ * @param {Graph} graph the graph that contains the edge
+ * @param {Edge} edge the edge to return the id of
+ * @return {String} a string representation of the id of an edge
+ * @todo This should be the only place that "knows" about the syntax of an edge id
+ */
+function getEdgeID(edge) {
+    if (edge === undefined) {
+        return undefined;
+    }
+    return edge.source + "," + edge.target;
+}
+
+/**
+ * @param {Graph} graph Graph on which to operate
+ * @param {Edge} edgeId Id of the edge on which to operate
+ * @return the id of the target of the given edge
+ * @throws if the edge does not exist
+ */
+function getTarget(graph, edgeId) {
+  verifyGraph(graph);
+  const nodes = edgeId.split(",");
+  if ( nodes.length !== 2 ) {
+    throw new Error(`malformed edge id ${edgeId}`);
+  }
+  verifyNodes(graph, nodes[0], nodes[1], `get target of edge with id ${edgeId}`)
+  return nodes[1];
+}
+
+/**
+ * @param {Graph} graph Graph on which to operate
+ * @param {Edge} edgeId Id of edge on which to operate
+ * @return the id of the source of the given edge
+ * @throws if the edge does not exist
+ */
+function getSource(graph, edgeId) {
+  verifyGraph(graph);
+  const nodes = edgeId.split(",");
+  if ( nodes.length !== 2 ) {
+    throw new Error(`malformed edge id ${edgeId}`);
+  }
+  verifyNodes(graph, nodes[0], nodes[1], `get source of edge with id ${edgeId}`)
+  return nodes[0];
+}
+
+/**
+ * @param {Graph} graph Graph on which to operate
+ * @param {String} source Source node
+ * @param {String} target Target node
+ * @returns The edge object between source and target or null if none exists
+ */
+function getEdge(graph, source, target) {
+  verifyNodes(graph, source, target, `get edge ${getEdgeID(source, target)}`);
+  verifyGraph(graph);
+  return graph.edges.get(getEdgeID(source, target));
+}
+
+/**
+ * -------- ERROR CHECKING WITHH USEFUL MESSAGES ------------
+ */
+
+/**
+ * Verifies that both source and target nodes exist in the graph.
+ * @param {Graph} graph Graph to check
+ * @param {String} source Source node
+ * @param {String} target Target node
+ * @param {String} action Action description for the error message
+ */
+function verifyNodes(graph, source, target, action) {
+  if ( ! graph.nodes.has(source) && ! graph.nodes.has(target) )
+    throw new Error(
+      `Cannot ${action} because neither the source (${source}) nor the target (${target}) node exist in the graph`
+    );
+  if ( ! graph.nodes.has(source) )
+    throw new Error(
+      `Cannot ${action} because the source node (${source}) does not exist in the graph`
+    );
+  if ( ! graph.nodes.has(target) )
+    throw new Error(
+      `Cannot ${action} because the target node (${target}) does not exist in the graph`
+    );
+}
+
+function verifyGraph(graph) {
+    if (graph === undefined) {
+        throw new Error("Graph cannot be undefined");
+    }
+}
+
+/**
+ * Throws an error if the given changeManager is undefined or not a ChangeManager object
+ * @param {Graph} graph the graph to check
+ */
+function verifyChangeManager(changeManager) {
+    if (changeManager === undefined) {
+        throw new Error("changeManager cannot be undefined");
+    }
+}
+
+/**
+ * Throws an error if the given graph and/or changeManager are undefined
+ * @param {Graph} graph the graph to check
+ * @param {ChangeManager} changeManager the ChangeManager to check
+ */
+function verifyGraphChangeManager(graph, changeManager) {
+    verifyGraph(graph);
+    verifyChangeManager(changeManager);
+}
+
+/**
+ * ------------ CHANGE MANAGER FUNCTIONS ----------------
+ */
+
+/**
+ * @todo Some of this code could be greatly simplified if actions that added and deleted edges were encapsulated
+ *  - addTheEdge(graph, source, destination)
+ *  - deleteTheEdge(graph, source, destination)
+ * A similar thing can be done with nodes.
+ * Bonus: These functions could be called from FileParser
+ */
 
 /**
  * Records a new change in the given change manager.
@@ -86,57 +211,304 @@ function recordChange(changeManager, change) {
 }
 
 /**
- * Verifies that both source and target nodes exist in the graph.
- * @param {Graph} graph Graph to check
- * @param {String} source Source node
- * @param {String} target Target node
- * @param {String} action Action description for the error message
+ * Makes the ChangeManager start recording. When recording, the ChangeManager
+ * will not save any new ChangeObjects until the recording is over. When the
+ * recording is over, it will save all the ChangeObjects at once, so that they
+ * will all be undone/redone at once
+ * @param {ChangeManager} changeManager ChangeManager for which to start recording
+ * @return Updated change manager
  */
-function verifyNodes(graph, source, target, action) {
-  if (!graph.nodes.has(source) && !graph.nodes.has(target))
+function startRecording(changeManager) {
+  // If we are already recording, and startRecording() is called, then something
+  // went wrong. We should throw an error to let the user know that something
+  // happened
+  if (changeManager.isRecording) {
     throw new Error(
-      `Cannot ${action} because neither the source (${source}) nor the target (${target}) node exist in the graph`
+      "Cannot start recording because this ChangeManager is already recording"
     );
-  if (!graph.nodes.has(source))
-    throw new Error(
-      `Cannot ${action} because the source node (${source}) does not exist in the graph`
-    );
-  if (!graph.nodes.has(target))
-    throw new Error(
-      `Cannot ${action} because the target node (${target}) does not exist in the graph`
-    );
+  }
+
+  const newChangeManager = produce(changeManager, (draft) => {
+    // Reset the change list and set the isRecording flag to true
+    draft.recordedChanges = [];
+    draft.isRecording = true;
+  });
+
+  // Return a mutation of the change manager
+  return newChangeManager;
 }
 
 /**
- * Recursive function to shift nodes on a layer to the right or left to resolve overlap
- * Throws an error if the given graph is undefined or not a Graph object
- * @param {Graph} graph the graph to check
+ * Makes the ChangeManager stop recording. Any changes that happened while recording will be
+ * saved as a single entry in the changes list.
+ * @param {ChangeManager} changeManager ChangeManager for which to stop recording
+ * @returns Updated change manager
  */
-function verifyGraph(graph) {
-    if (graph === undefined) {
-        throw new Error("Graph cannot be undefined");
-    }
+function endRecording(changeManager) {
+  // If we are not recording, then we cannot stop recording.
+  if (! changeManager.isRecording ) {
+    throw new Error(
+      "Cannot stop recording because this ChangeManager has not started recording"
+    );
+  }
+
+  // Reset the isRecording flag
+  let newChangeManager = produce( changeManager, (draft) => {
+    draft.isRecording = false;
+  });
+
+  // Record the changes if any were made
+  if (newChangeManager.recordedChanges.length !== 0) {
+      return recordChange(newChangeManager, newChangeManager.recordedChanges);
+  }
+
+  // Return the change manager
+  return newChangeManager;
 }
 
 /**
- * Throws an error if the given changeManager is undefined or not a ChangeManager object
- * @param {Graph} graph the graph to check
+ * Undoes the ChangeObjects in the given change manager.
+ * @param {Graph} graph Graph on which to operate
+ * @param {ChangeManager} changeManager ChangeManager from which to undo
+ * @returns Updated graph and change manager
  */
-function verifyChangeManager(changeManager) {
-    if (changeManager === undefined) {
-        throw new Error("changeManager cannot be undefined");
-    }
+function undo(graph, changeManager) {
+  // Check if there are any changes to undo
+  if (changeManager.index > 0) {
+    // Get the previous step and put its changes in reverse order (since we need to undo them in reverse)
+    const step = changeManager.changes[changeManager.index - 1].toReversed();
+
+    // Undo the change
+    const newGraph = produce(graph, (draft) => {
+      step.forEach((change) => {
+        console.log(`*UNDO* ${change.action}, change =`, change)
+        switch (change.action) {
+          case "addNode":
+            // when addNode is undone, the incident edges will have already been deleted
+            // - the corresponding change objects appear earlier in the list
+            draft.nodes.delete(change.current.id);
+            console.log("Undoing addNode, nodes =", draft.nodes);
+            break;
+          case "deleteNode":
+            // Here, the change objects for incident edges are later in the list and will be taken care of then
+            draft.nodes.set(
+              change.previous.id,
+              new Node(
+                change.previous.id,
+                change.previous.seqnum,
+                change.previous.position.x,
+                change.previous.position.y
+              )
+            );
+            let node = draft.nodes.get(change.previous.id);
+            change.previous.attributes.forEach((value, key) => {
+              node.attributes.set(key, value);
+            });
+            break;
+          case "addEdge":
+            draft.edges.delete(
+              getEdgeID(change.current.source, change.current.target)
+            );
+            draft.nodes
+              .get(change.current.source)
+              .edges.delete(
+                getEdgeID(change.current.source, change.current.target)
+              );
+            draft.nodes
+              .get(change.current.target)
+              .edges.delete(
+                getEdgeID(change.current.source, change.current.target)
+              );
+            break;
+          case "deleteEdge":
+            draft.edges.set(getEdgeID(change.previous.source, change.previous.target),
+              new Edge(change.previous.source, change.previous.target)
+            );
+            draft.nodes
+              .get(change.previous.source)
+              .edges.add(
+                getEdgeID(change.previous.source, change.previous.target));
+            draft.nodes
+              .get(change.previous.target)
+              .edges.add(
+                getEdgeID(change.previous.source, change.previous.target))
+            let edge = getEdge(draft, change.previous.source, change.previous.target);
+            change.previous.attributes.forEach((value, key) => {
+              edge.attributes.set(key, value);
+            });
+            break;
+          case "setNodePosition":
+            draft.nodes.get(change.previous.id).position =
+              change.previous.position;
+            break;
+          case "setNodeAttribute":
+            draft.nodes
+              .get(change.previous.id)
+              .attributes.set(
+                change.previous.attribute.name,
+                change.previous.attribute.value
+              );
+            break;
+          case "setEdgeAttribute":
+            draft.getEdge(draft, change.previous.source, change.previous.target)
+              .attributes.set(
+                change.previous.attribute.name,
+                change.previous.attribute.value
+              );
+            break;
+          case "changeSequenceNumber":
+            draft.nodes.get(change.previous.id).sequenceNumber = change.previous.number
+            break
+          case "setBannerText":
+            draft.banner.text = change.previous.text;
+            // does nothing - have to yield to the thread running the algorithm
+            // Keep display() silent when undoing a banner change.
+            if (change.current.shouldSpeak && SpeechInterface.speechIsOn()) {
+              SpeechInterface.speakText(`undoing ${change.current.text}`)
+            }
+            break
+          default:
+            throw new Error(`unrecognized undo action ${change.action}`)
+          }
+      });
+    });
+
+    const newChangeManager = produce(changeManager, (draft) => {
+      draft.index--;
+    });
+
+    // Return mutated graph and change manager to trigger re-render
+    return [newGraph, newChangeManager];
+  }
+
+  // If there are no changes, just return the original objects
+  return [graph, changeManager];
 }
 
 /**
- * Throws an error if the given graph and/or changeManager are undefined
- * @param {Graph} graph the graph to check
- * @param {ChangeManager} changeManager the ChangeManager to check
+ * Redoes the ChangeObjects in the given change manager.
+ * @param {Graph} graph Graph on which to operate
+ * @param {ChangeManager} changeManager ChangeManager from which to redo
+ * @returns Updated graph and change manager
  */
-function verifyGraphChangeManager(graph, changeManager) {
-    verifyGraph(graph);
-    verifyChangeManager(changeManager);
+function redo(graph, changeManager) {
+  // Check if there are any changes to redo
+  if ( changeManager.index < changeManager.changes.length ) {
+    // Get the next step
+    const step = changeManager.changes[changeManager.index];
+
+    // Redo the change
+    const newGraph = produce(graph, (draft) => {
+      step.forEach((change) => {
+        switch (change.action) {
+          case "addNode":
+            console.log("Redoing addNode, nodes =", draft.nodes);
+            draft.nodes.set(
+              change.current.id,
+              new Node(
+                change.current.id,
+                change.current.seqnum,
+                change.current.position.x,
+                change.current.position.y
+              )
+            );
+            console.log("After redoing addNode, nodes =", draft.nodes);
+            break;
+          case "deleteNode":
+            draft.nodes.delete(change.previous.id);
+            break;
+          case "addEdge":
+            draft.edges.set(
+                getEdgeID(change.current.source, change.current.target),
+                new Edge(change.current.source, change.current.target)
+              );
+            draft.nodes
+              .get(change.current.source)
+              .edges.add(
+                getEdgeID(change.current.source, change.current.target))
+            draft.nodes
+              .get(change.current.target)
+              .edges.add(
+                getEdgeID(change.current.source, change.current.target))
+            break;
+          case "deleteEdge":
+            draft.edges.delete(getEdgeID(change.previous.source, change.previous.target))
+            draft.nodes
+              .get(change.previous.source)
+              .edges.delete(
+                getEdgeID(change.previous.source, change.previous.target)
+              );
+            draft.nodes
+              .get(change.previous.target)
+              .edges.delete(
+                getEdgeID(change.previous.source, change.previous.target)
+              );
+            break;
+          case "setNodePosition":
+            draft.nodes.get(change.current.id).position =
+              change.current.position;
+            break;
+          case "setNodeAttribute":
+            draft.nodes
+              .get(change.current.id)
+              .attributes.set(
+                change.current.attribute.name,
+                change.current.attribute.value
+              );
+            break;
+          case "setEdgeAttribute":
+            getEdge(draft, change.current.source, change.current.target)
+              .attributes.set(
+                change.current.attribute.name,
+                change.current.attribute.value
+              );
+            break;
+          case "changeSequenceNumber":
+            console.log(`Redoing changeSequenceNumber, id = ${change.current.id}, seq# =${change.current.number}`);
+            draft.nodes.get(change.current.id).sequenceNumber = change.current.number
+            break
+          case "setBannerText":
+            console.log(`redoing setBannerText, text = "${change.current.text}", previous = "${change.previous.text}"`);
+            draft.banner.text = change.current.text;
+            if (change.current.shouldSpeak && SpeechInterface.speechIsOn()) {// Speak announce() messages during redo, but keep display() silent.
+              SpeechInterface.speakText(`${change.current.text}`)
+            }
+            break
+          default:
+            throw new Error(`unrecognized redo action ${change.action}`)
+        }
+      });
+    });
+
+    const newChangeManager = produce(changeManager, (draft) => {
+      draft.index++;
+    });
+
+    // Return mutated graph and change manager to trigger re-render
+    return [newGraph, newChangeManager];
+  }
+
+  // If there aren't any changes to redo, just return the original objects
+  return [graph, changeManager];
 }
+
+function revert(graph, changeManager) {
+  // annoying to speak all the undo's
+  let speechFlag = SpeechInterface.speechIsOn();
+  SpeechInterface.setSpeech(false);
+  while (changeManager.index > 0) {
+    [graph, changeManager] = undo(graph, changeManager);
+  }
+  // revert to the current speech setting
+  SpeechInterface.setSpeech(speechFlag);
+  latestIdNumber = 0
+  currentSequenceNumber = 0
+  return [graph, changeManager];
+}
+
+/**
+ * --------------- LAYERED GRAPH FUNCTIONS -------------------
+ */
 
 /** Recursive function to shift nodes on a layer to the right or left to resolve overlap
  * @param {Graph} graph Graph on which to operate
@@ -208,22 +580,135 @@ function shiftNodes(graph, changeManager, sortedLayer, nodeIndex, shiftRight) {
 }
 
 /**
- ***********
- * GETTERS *
- ***********
+ * Sets a new position for the given node along the same Layer.
+ * @param {Graph} graph Graph on which to operate
+ * @param {ChangeManager} changeManager ChangeManager to which to push the change
+ * @param {String} nodeId Node to move
+ * @param {Number} x New x position
+ * @returns Updated graph and change manager
+ */
+function setNodePositionLayered(graph, changeManager, nodeId, x) {
+    // Get a reference to the node
+    const node = graph.nodes.get(nodeId);
+
+    // Error checking
+    if (!node) {
+        throw new Error(
+        `Cannot set position of node ${nodeId} because it does not exist in the graph`
+        );
+    }
+    if (graph.type !== "layered") {
+        throw new Error(
+            `Cannot set position of node ${nodeId} because this is not a layered graph`
+        );
+    }
+
+    // Store old and new values for the position
+    let oldPosition = node.position;
+    let newPosition = node.position;
+
+    newPosition = {
+        x: Math.round(x),
+        y: oldPosition.y,
+    };
+
+    // Update the node's position
+    let newGraph = produce(graph, (draft) => {
+        draft.nodes.get(nodeId).position = newPosition;
+    });
+
+    // If the node did not move, no need to add a new ChangeRecord
+    if (newPosition.x === oldPosition.x) {
+        return [newGraph, changeManager];
+    }
+
+    let newChangeManager = GraphInterface.startRecording(changeManager);
+
+    // Add the change object to the changeManager
+    newChangeManager = recordChange(newChangeManager, [
+        new ChangeObject(
+        "setNodePosition",
+        {
+            id: nodeId,
+            position: oldPosition,
+        },
+        {
+            id: nodeId,
+            position: newPosition,
+        }
+        ),
+    ]);
+
+    /** Algorithm to update node indices and address any node overlap by shifting nodes recursively */
+    // Determine wether the node is moving to the right or left (important for node ordering and shift direction)
+    let movedRight = newPosition.x > oldPosition.x;
+
+    // Assemble a list of node references for this layer, sorted by X coordinate. 
+    // If the moved node overlaps an existing node on this layer, it will be positioned
+    // to the right of the existing node if movedRight and to the left of the existing node
+    // if !movedRight.
+    const sortedLayer = Array.from(newGraph.nodes.values())
+        // Filter the nodes to only those on the same layer
+        .filter(n => n.layer === node.layer)
+        // Sort the nodes by X coordinate (ascending order)
+        .sort((a, b) => {
+            const difference = a.position.x - b.position.x;
+            // If two nodes overlap, one must be the node that just moved
+            if (difference === 0) {
+                // Place the moved node to the right if movedRight and to the left if !movedRight
+                if (a.id === node.id)
+                    return movedRight ? 1 : -1;
+                else
+                    return movedRight ? -1 : 1;
+            }
+            // In the case of no overlap, sort by X coordinate
+            return difference;
+        });
+    
+    // Now that sortedLayer is in the proper order (after movement), we can update the node indices for this layer
+    newGraph = produce(newGraph, (draft) => {
+        sortedLayer.forEach((node, index) => draft.nodes.get(node.id).index = index);
+    });
+
+    // Now we need to know the index of the moved node (the starting point to shift from)
+    const nodeIndex = sortedLayer.findIndex(node => node.id === nodeId)
+
+    // Recursively shift the other nodes on this layer (if needed to resolve overlap)
+    return shiftNodes(newGraph, newChangeManager, sortedLayer, nodeIndex, !movedRight);
+}
+
+/**
+ * ------------- GETTERS --------------
  */
 
 /**
- * Gets the edge between the given source and target nodes.
+ * Gets the name of the graph and the appropriate file extension.
  * @param {Graph} graph Graph on which to operate
- * @param {String} source Source node
- * @param {String} target Target node
- * @returns Edge between source and target
+ * @returns String file name for graph.
  */
-function getEdge(graph, source, target) {
-  verifyNodes(graph, source, target, `get edge ${source},${target}`);
+function getFileName(graph) {
   verifyGraph(graph);
-  return graph.edges.get(getEdgeID(source, target));
+  return graph.name;
+}
+
+/**
+ * ----- Attribute getters ---------
+ */
+
+/**
+ * Gets the value of the given node's attribute.
+ * @param {Graph} graph Graph on which to operate
+ * @param {String} nodeId Node to check
+ * @param {String} name Attribute name
+ * @returns Attribute value
+ */
+function getNodeAttribute(graph, nodeId, name) {
+  verifyGraph(graph);
+  const node = graph.nodes.get(nodeId);
+  if ( ! node ) {
+    throw new Error("Cannot get the attribute of node " + nodeId + " because no such node exists in the graph");
+  }
+  return node.attributes.get(name);
 }
 
 /**
@@ -235,15 +720,16 @@ function getEdge(graph, source, target) {
  * @returns Attribute value
  */
 function getEdgeAttribute(graph, source, target, name) {
-  
   let edge = getEdge(graph, source, target);
-
-  // If the edge doesn't exist, throw an error
-  if (!edge) {
+  if ( ! edge ) {
     throw new Error("Cannot get attribute of edge " + edge + " because no such edge exists in the graph");
   }
   return edge.attributes.get(name);
 }
+
+/**
+ * --------- Graph topology getters -----------
+ */
 
 /**
  * Gets the edge between the given source and target. If undirected, it
@@ -290,46 +776,33 @@ function edgeExists(graph, source, target) {
 }
 
 /**
- * Returns the ID of an edge
- * @param {Graph} graph the graph that contains the edge
- * @param {Edge} edge the edge to return the id of
- * @return {String} the Id of the given edge
- */
-function getEdgeID(edge) {
-    if (edge === undefined) {
-        return undefined;
-    }
-    return edge.source + "," + edge.target;
-}
-
-/**
  * Gets an array of all edges in the given graph.
  * @param {Graph} graph Graph on which to operate
  * @returns Array of edges in the graph
  */
 function getEdgeIds(graph) {
   verifyGraph(graph);
-  const edges = [];
-
-  graph.nodes.forEach((node) => {
-    node.edges.forEach((edge, key) => {
-      if (edge.source === node.id) {
-        edges.push(key);
-      }
-    });
-  });
-
-  return edges;
+  return [...graph.edges.keys()]
 }
 
 /**
- * Gets the name of the graph and the appropriate file extension.
+ * Returns the total number of edges in the graph.
  * @param {Graph} graph Graph on which to operate
- * @returns String file name for graph.
+ * @return the total number of edges in the graph
  */
-function getFileName(graph) {
+function getNumberOfEdges(graph) {
   verifyGraph(graph);
-  return graph.name;
+  return graph.edges.size;
+}
+
+/**
+ * Returns the total number of nodes in the graph.
+ * @param {Graph} graph Graph on which to operate
+ * @return the total number of nodes in the graph
+ */
+function getNumberOfNodes(graph) {
+  verifyGraph(graph);
+  return graph.nodes.size;
 }
 
 /**
@@ -340,14 +813,11 @@ function getFileName(graph) {
  */
 function getIncidentEdges(graph, nodeId) {
   verifyGraph(graph);
-  // Check if the node exists
-  if (graph.nodes.has(nodeId)) {
-    // If it does, return an array of all of its edges (originally a set)
-    return [...graph.nodes.get(nodeId).edges];
+  const node = graph.nodes.get(nodeId);
+  if ( ! node ) {
+    throw new Error("Cannot get the attribute of node " + nodeId + " because no such node exists in the graph");
   }
-
-  // If the node doesn't exist, throw an error
-  throw new Error("Cannot get incident edges of node " + nodeId + " because no node with this id exists in the graph");
+  return [...node.edges];
 }
 
 /**
@@ -395,6 +865,7 @@ function getIncomingEdges(graph, target) {
   if ( ! graph.isDirected ) {
     return allIncident;
   }
+  // otherwise filter those whose target is the given target
   return allIncident.filter(
     edgeId => graph.edges.get(edgeId).target === target
   );
@@ -418,6 +889,7 @@ function getOutgoingEdges(graph, source) {
   if ( ! graph.isDirected ) {
     return allIncident;
   }
+  // otherwise filter those whose source is the given source
   return allIncident.filter(
     edgeId => graph.edges.get(edgeId).source === source
   );
@@ -440,8 +912,8 @@ function getOutgoingNodes(graph, source) {
   if ( ! graph.isDirected ) {
     return getAdjacentNodes(graph, source);
   }
-  // otherwise use outgoing edges
-  const outgoing = getOutgoingEdges(graph, node);
+  // otherwise use outgoing edges and map each edge to its target
+  const outgoing = getOutgoingEdges(graph, source);
   return outgoing.map(edgeId => 
     graph.get.edges(edgeId).target
   );
@@ -465,32 +937,21 @@ function getIncomingNodes(graph, target) {
     return getAdjacentNodes(graph, target);
   }
 
-  // otherwise use incoming edges
-  const incoming = getIncomingEdges(graph, node);
+  // otherwise use incoming edges and map each edge to its source
+  const incoming = getIncomingEdges(graph, target);
   return incoming.map(edgeId => 
     graph.get.edges(edgeId).source
   );
 }
 
 /**
- * Gets the value of the given node's attribute.
+ * Gets the values of the graph's node map as an array.
  * @param {Graph} graph Graph on which to operate
- * @param {String} nodeId Node to check
- * @param {String} name Attribute name
- * @returns Attribute value
+ * @returns Array of nodes
  */
-function getNodeAttribute(graph, nodeId, name) {
+function getNodes(graph) {
   verifyGraph(graph);
-
-  // Get the node
-  const node = graph.nodes.get(nodeId);
-
-  if (node) {
-    return node.attributes.get(name);
-  } else {
-    // If the node doesn't exist, throw an error
-    throw new Error("Cannot get the attribute of node " + nodeId + " because no such node exists in the graph");
-  }
+  return [...graph.nodes.values()];
 }
 
 /**
@@ -502,6 +963,40 @@ function getNodeIds(graph) {
   verifyGraph(graph);
   return [...graph.nodes.keys()];
 }
+
+/**
+ * Gets the node opposite the given on the given edge.
+ * @param {Graph} graph Graph on which to operate
+ * @param {String} nodeId Id of the node to check for
+ * @param {String} edgeId Id of the edge to check (Source,Target format)
+ * @throws If nodeId does not exist in the graph, or if the given edge does not exist
+ * @returns Id of the node opposite the given
+ */
+function getOppositeNode(graph, nodeId, edgeId) {
+  verifyGraph(graph);
+  // Error checking
+  if ( ! graph.nodes.has(nodeId) )
+    throw new Error(
+      `Cannot get opposite node of node ${nodeId} because this node does not exist in the graph`
+    );
+  if ( ! graph.nodes.get(nodeId).edges.has(edgeId) )
+    throw new Error(
+      `Cannot get the opposite of edge ${edgeId} because this edge does not exist in the graph`
+    );
+
+  const edge = graph.edges.get(edgeId);
+
+  if ( edge.source !== nodeId && edge.target !== nodeId ) {
+    throw new Error(`Cannot get the opposite node of ${nodeId} along edge ${edgeId} because ${nodeId} is not a node on edge ${edgeId}`);
+  }
+
+  // Return the id of the opposite node
+  return edge.source === nodeId ? edge.target : edge.source;
+}
+
+/**
+ * ---------- Geometric (position-related) attributes --------
+ */
 
 /**
  * Gets the position of a given node.
@@ -523,68 +1018,6 @@ function getNodePosition(graph, nodeId) {
   }
 }
 
-/**
- * Gets the values of the graph's node map as an array.
- * @param {Graph} graph Graph on which to operate
- * @returns Array of nodes
- */
-function getNodes(graph) {
-  verifyGraph(graph);
-  return [...graph.nodes.values()];
-}
-
-/**
- * Returns the total number of edges in the graph.
- * @param {Graph} graph Graph on which to operate
- * @return the total number of edges in the graph
- */
-function getNumberOfEdges(graph) {
-  verifyGraph(graph);
-  return getEdgeIds(graph).length;
-}
-
-/**
- * Returns the total number of nodes in the graph.
- * @param {Graph} graph Graph on which to operate
- * @return the total number of nodes in the graph
- */
-function getNumberOfNodes(graph) {
-  verifyGraph(graph);
-  return graph.nodes.size;
-}
-
-/**
- * Gets the node opposite the given on the given edge.
- * @param {Graph} graph Graph on which to operate
- * @param {String} nodeId Id of the node to check for
- * @param {String} edgeId Id of the edge to check (Source,Target format)
- * @throws If nodeId does not exist in the graph, or if the given edge does not exist
- * @returns Id of the node opposite the given
- */
-function getOppositeNode(graph, nodeId, edgeId) {
-  verifyGraph(graph);
-  // Error checking
-  if (!graph.nodes.has(nodeId))
-    throw new Error(
-      `Cannot get opposite node of node ${nodeId} because this node does not exist in the graph`
-    );
-  if (!graph.nodes.get(nodeId).edges.has(edgeId))
-    throw new Error(
-      `Cannot get the opposite of edge ${edgeId} because this edge does not exist in the graph`
-    );
-
-  // Get the edge
-  let edge = graph.edges.get(edgeId);
-
-  if ( edge.source !== nodeId && edge.target !== nodeId ) {
-    throw new Error(`Cannot get the opposite node of ${nodeId} along edge ${edgeId} because ${nodeId} is not a node on edge ${edgeId}`);
-  }
-
-  // Return the id of the opposite node
-  return edge.source === nodeId ? edge.target : edge.source;
-}
-
-// @todo Implement x and y scales ??
 /**
  * Calculates the scalar for the given graph to equalize its size.
  * @param {Graph} graph Graph on which to operate
@@ -636,38 +1069,6 @@ function getScalar(graph) {
 }
 
 /**
- * Returns the id of the target of the given edge.
- * @param {Graph} graph Graph on which to operate
- * @param {Edge} edge Edge on which to operate
- * @return the id of the target of the given edge
- * @throws if the edge does not exist
- */
-function getTarget(graph, edge) {
-  verifyGraph(graph);
-  const nodes = edge.split(",");
-  if (nodes.length !== 2 || !graph.nodes.has(nodes[1]) || !graph.nodes.get(nodes[1]).edges.has(edge)) {
-    throw new Error("Given edge is not valid: " + edge);
-  }
-  return nodes[1];
-}
-
-/**
- * Returns the id of the source of the given edge.
- * @param {Graph} graph Graph on which to operate
- * @param {Edge} edge Edge on which to operate
- * @return the id of the source of the given edge
- * @throws if the edge does not exist
- */
-function getSource(graph, edge) {
-  verifyGraph(graph);
-  const nodes = edge.split(",");
-  if (nodes.length !== 2 || !graph.nodes.has(nodes[0]) || !graph.nodes.get(nodes[0]).edges.has(edge)) {
-    throw new Error("Given edge is not valid: " + edge);
-  }
-  return nodes[0];
-}
-
-/**
  * @returns the text stored in the banner, for display and/or speaking
  */
 function getBannerText(graph) {
@@ -676,9 +1077,11 @@ function getBannerText(graph) {
 }
 
 /**
- ***********
- * SETTERS *
- ***********
+ * --------- SETTERS --------------
+ */
+
+/**
+ * ------------ Addition and deletion ---------
  */
 
 /**
@@ -804,6 +1207,8 @@ function deleteEdge(graph, changeManager, source, target) {
   const attributes = getEdge(graph, source, target).attributes;
 
   const newGraph = produce(graph, (draft) => {
+    // Delete the edge from master list
+    draft.edges.delete(getEdgeID(source, target));
     // Delete the edge in the nodes
     draft.nodes.get(source).edges.delete(getEdgeID(source, target));
     draft.nodes.get(target).edges.delete(getEdgeID(source, target));
@@ -848,11 +1253,10 @@ function deleteNode(graph, changeManager, nodeId) {
 
   const newGraph = produce(graph, (draft) => {
     // Delete each edge and push the change objects into the array
-    graph.edges.forEach((edgeId) => {
+    graph.edges.forEach((edge, edgeId) => {
       // Delete the edge from the master list
       draft.edges.delete(edgeId);
       // Delete the edge in the edge lists of both nodes
-      const edge = graph.edges.get(edgeId);
       draft.nodes.get(edge.source).delete(edgeId);
       draft.nodes.get(edge.target).delete(edgeId);
       // Push the change object
@@ -873,6 +1277,7 @@ function deleteNode(graph, changeManager, nodeId) {
     draft.nodes.delete(nodeId);
   });
 
+  // create a change object for the node deletion - this has to come last
   const node = graph.nodes.get(nodeId);
   changeObjects.push(
     new ChangeObject(
@@ -897,153 +1302,8 @@ function deleteNode(graph, changeManager, nodeId) {
 }
 
 /**
- * Makes the ChangeManager stop recording. Any changes that happened while recording will be
- * saved as a single entry in the changes list.
- * @param {ChangeManager} changeManager ChangeManager for which to stop recording
- * @returns Updated change manager
+ * --------- setting attributes ----------
  */
-function endRecording(changeManager) {
-  // If we are not recording, then we cannot stop recording.
-  if (! changeManager.isRecording ) {
-    throw new Error(
-      "Cannot stop recording because this ChangeManager has not started recording"
-    );
-  }
-
-  // Reset the isRecording flag
-  let newChangeManager = produce( changeManager, (draft) => {
-    draft.isRecording = false;
-  });
-
-  // Record the changes if any were made
-  if (newChangeManager.recordedChanges.length !== 0) {
-      return recordChange(newChangeManager, newChangeManager.recordedChanges);
-  }
-
-  // Return the change manager
-  return newChangeManager;
-}
-
-/**
- * Redoes the ChangeObjects in the given change manager.
- * @param {Graph} graph Graph on which to operate
- * @param {ChangeManager} changeManager ChangeManager from which to redo
- * @returns Updated graph and change manager
- */
-function redo(graph, changeManager) {
-  // Check if there are any changes to redo
-  if ( changeManager.index < changeManager.changes.length ) {
-    // Get the next step
-    const step = changeManager.changes[changeManager.index];
-
-    // Redo the change
-    const newGraph = produce(graph, (draft) => {
-      step.forEach((change) => {
-        switch (change.action) {
-          case "addNode":
-            console.log("Redoing addNode, nodes =", draft.nodes);
-            draft.nodes.set(
-              change.current.id,
-              new Node(
-                change.current.id,
-                change.current.seqnum,
-                change.current.position.x,
-                change.current.position.y
-              )
-            );
-            console.log("After redoing addNode, nodes =", draft.nodes);
-            break;
-          case "deleteNode":
-            draft.nodes.delete(change.previous.id);
-            break;
-          case "addEdge":
-            draft.edges.set(
-                `${change.current.source},${change.current.target}`,
-                new Edge(change.current.source, change.current.target)
-              );
-            draft.nodes
-              .get(change.current.source)
-              .edges.add(
-                `${change.current.source},${change.current.target}`)
-            draft.nodes
-              .get(change.current.target)
-              .edges.add(
-                `${change.current.source},${change.current.target}`)
-            break;
-          case "deleteEdge":
-            draft.edges.delete(`${change.previous.source},${change.previous.target}`)
-            draft.nodes
-              .get(change.previous.source)
-              .edges.delete(
-                `${change.previous.source},${change.previous.target}`
-              );
-            draft.nodes
-              .get(change.previous.target)
-              .edges.delete(
-                `${change.previous.source},${change.previous.target}`
-              );
-            break;
-          case "setNodePosition":
-            draft.nodes.get(change.current.id).position =
-              change.current.position;
-            break;
-          case "setNodeAttribute":
-            draft.nodes
-              .get(change.current.id)
-              .attributes.set(
-                change.current.attribute.name,
-                change.current.attribute.value
-              );
-            break;
-          case "setEdgeAttribute":
-            getEdge(draft, change.current.source, change.current.target)
-              .attributes.set(
-                change.current.attribute.name,
-                change.current.attribute.value
-              );
-            break;
-          case "changeSequenceNumber":
-            console.log(`Redoing changeSequenceNumber, id = ${change.current.id}, seq# =${change.current.number}`);
-            draft.nodes.get(change.current.id).sequenceNumber = change.current.number
-            break
-          case "setBannerText":
-            console.log(`redoing setBannerText, text = "${change.current.text}", previous = "${change.previous.text}"`);
-            draft.banner.text = change.current.text;
-            if (change.current.shouldSpeak && SpeechInterface.speechIsOn()) {// Speak announce() messages during redo, but keep display() silent.
-              SpeechInterface.speakText(`${change.current.text}`)
-            }
-            break
-          default:
-            throw new Error(`unrecognized redo action ${change.action}`)
-        }
-      });
-    });
-
-    const newChangeManager = produce(changeManager, (draft) => {
-      draft.index++;
-    });
-
-    // Return mutated graph and change manager to trigger re-render
-    return [newGraph, newChangeManager];
-  }
-
-  // If there aren't any changes to redo, just return the original objects
-  return [graph, changeManager];
-}
-
-function revert(graph, changeManager) {
-  // annoying to speak all the undo's
-  let speechFlag = SpeechInterface.speechIsOn();
-  SpeechInterface.setSpeech(false);
-  while (changeManager.index > 0) {
-    [graph, changeManager] = undo(graph, changeManager);
-  }
-  // revert to the current speech setting
-  SpeechInterface.setSpeech(speechFlag);
-  latestIdNumber = 0
-  currentSequenceNumber = 0
-  return [graph, changeManager];
-}
 
 /**
  * Sets a new value for an attribute within an edge and creates a corresponding
@@ -1060,7 +1320,7 @@ function revert(graph, changeManager) {
  *       The change is not reflected in the edge as it appears to the target!
  */
 function setEdgeAttribute(graph, changeManager, source, target, name, value) {
-  console.log(`-> setEdgeAttribute, edge id = ${nodeId}, attribute = ${name}, value = ${value}`);
+  console.log(`-> setEdgeAttribute, edge id = ${getEdgeID(source, target)}, attribute = ${name}, value = ${value}`);
   // Error checking
   verifyNodes(graph, source, target, "set attribute of edge");
 
@@ -1151,35 +1411,6 @@ function setEdgeAttributeAll(graph, changeManager, name, value) {
 
   // Return mutated graph and change manager to trigger re-render
   return [newGraph, newChangeManager];
-}
-
-/**
- * Sets a new value for isDirected within the graph.
- * @param {Graph} graph Graph on which to operate
- * @param {Boolean} isDirected Flag for whether the graph is to be directed
- * @returns Updated graph object
- */
-function setDirected(graph, isDirected) {
-  verifyGraph(graph);
-  const newGraph = produce(graph, (draft) => {
-    draft.isDirected = isDirected;
-  });
-  return newGraph;
-}
-
-/**
- * @returns true iff the graph is directed
- */
-function isDirected(graph) {
-  return graph.isDirected;
-}
-
-function setWeightsInside(graph, weightsInside) {
-  verifyGraph(graph);
-  const newGraph = produce(graph, (draft) => {
-    draft.weightsInside = weightsInside;
-  });
-  return newGraph;
 }
 
 /**
@@ -1284,6 +1515,36 @@ function setNodeAttributeAll(graph, changeManager, name, value) {
 }
 
 /**
+ * ------------ Graph topology setters
+ */
+
+/**
+ * Sets the directedness of the graph
+ * @param {Graph} graph Graph on which to operate
+ * @param {Boolean} isDirected Flag for whether the graph is to be directed
+ * @returns Updated graph object
+ * no change record is created, so global
+ */
+function setDirected(graph, isDirected) {
+  verifyGraph(graph);
+  const newGraph = produce(graph, (draft) => {
+    draft.isDirected = isDirected;
+  });
+  return newGraph;
+}
+
+/**
+ * @returns true iff the graph is directed
+ */
+function isDirected(graph) {
+  return graph.isDirected;
+}
+
+/**
+ * --------- Setters for graph geometry -------
+ */
+
+/**
  * Sets a new position for the given node.
  * @param {Graph} graph Graph on which to operate
  * @param {ChangeManager} changeManager ChangeManager to which to push the change
@@ -1347,108 +1608,29 @@ function setNodePosition(graph, changeManager, nodeId, x, y) {
 }
 
 /**
- * Sets a new position for the given node along the same Layer.
- * @param {Graph} graph Graph on which to operate
- * @param {ChangeManager} changeManager ChangeManager to which to push the change
- * @param {String} nodeId Node to move
- * @param {Number} x New x position
- * @returns Updated graph and change manager
+ *  -------- setters for display during algorithm execution
  */
-function setNodePositionLayered(graph, changeManager, nodeId, x) {
-    // Get a reference to the node
-    const node = graph.nodes.get(nodeId);
 
-    // Error checking
-    if (!node) {
-        throw new Error(
-        `Cannot set position of node ${nodeId} because it does not exist in the graph`
-        );
-    }
-    if (graph.type !== "layered") {
-        throw new Error(
-            `Cannot set position of node ${nodeId} because this is not a layered graph`
-        );
-    }
-
-    // Store old and new values for the position
-    let oldPosition = node.position;
-    let newPosition = node.position;
-
-    newPosition = {
-        x: Math.round(x),
-        y: oldPosition.y,
-    };
-
-    // Update the node's position
-    let newGraph = produce(graph, (draft) => {
-        draft.nodes.get(nodeId).position = newPosition;
-    });
-
-    // If the node did not move, no need to add a new ChangeRecord
-    if (newPosition.x === oldPosition.x) {
-        return [newGraph, changeManager];
-    }
-
-    let newChangeManager = GraphInterface.startRecording(changeManager);
-
-    // Add the change object to the changeManager
-    newChangeManager = recordChange(newChangeManager, [
-        new ChangeObject(
-        "setNodePosition",
-        {
-            id: nodeId,
-            position: oldPosition,
-        },
-        {
-            id: nodeId,
-            position: newPosition,
-        }
-        ),
-    ]);
-
-    /** Algorithm to update node indices and address any node overlap by shifting nodes recursively */
-    // Determine wether the node is moving to the right or left (important for node ordering and shift direction)
-    let movedRight = newPosition.x > oldPosition.x;
-
-    // Assemble a list of node references for this layer, sorted by X coordinate. 
-    // If the moved node overlaps an existing node on this layer, it will be positioned
-    // to the right of the existing node if movedRight and to the left of the existing node
-    // if !movedRight.
-    const sortedLayer = Array.from(newGraph.nodes.values())
-        // Filter the nodes to only those on the same layer
-        .filter(n => n.layer === node.layer)
-        // Sort the nodes by X coordinate (ascending order)
-        .sort((a, b) => {
-            const difference = a.position.x - b.position.x;
-            // If two nodes overlap, one must be the node that just moved
-            if (difference === 0) {
-                // Place the moved node to the right if movedRight and to the left if !movedRight
-                if (a.id === node.id)
-                    return movedRight ? 1 : -1;
-                else
-                    return movedRight ? -1 : 1;
-            }
-            // In the case of no overlap, sort by X coordinate
-            return difference;
-        });
-    
-    // Now that sortedLayer is in the proper order (after movement), we can update the node indices for this layer
-    newGraph = produce(newGraph, (draft) => {
-        sortedLayer.forEach((node, index) => draft.nodes.get(node.id).index = index);
-    });
-
-    // Now we need to know the index of the moved node (the starting point to shift from)
-    const nodeIndex = sortedLayer.findIndex(node => node.id === nodeId)
-
-    // Recursively shift the other nodes on this layer (if needed to resolve overlap)
-    return shiftNodes(newGraph, newChangeManager, sortedLayer, nodeIndex, !movedRight);
+/**
+ * Determines whether weights appear inside nodes
+ * @param graph
+ * @param weightsInside whether or not weights should be inside nodes
+ * No change record created, so global
+ */
+function setWeightsInside(graph, weightsInside) {
+  verifyGraph(graph);
+  const newGraph = produce(graph, (draft) => {
+    draft.weightsInside = weightsInside;
+  });
+  return newGraph;
 }
 
 /**
- * Updates the node size for the given graph.
+ * Updates the node size for all nodes in the given graph.
  * @param {Graph} graph Graph on which to operate
  * @param {Number} nodeSize New node size
  * @returns Updated graph object
+ * No change record created, so global
  */
 function setNodeSize(graph, nodeSize) {
   const newGraph = produce(graph, (draft) => {
@@ -1462,6 +1644,7 @@ function setNodeSize(graph, nodeSize) {
  * creates an appropriate change object
  *  Also used by announce(); shouldSpeak controls speech during replay.
  * @param {boolean} [shouldSpeak=false] Whether replay should speak this message.
+ * @todo replay should apply to anything spoken, not just banner text
  */
 function setBannerText(graph, changeManager, text, shouldSpeak = false) {
   console.log(`-> setBannerText to "${text}", was "${graph.banner.text}"`);
@@ -1571,40 +1754,15 @@ function setShowNodeWeights(graph, showNodeWeights) {
 }
 
 /**
- * Makes the ChangeManager start recording. When recording, the ChangeManager
- * will not save any new ChangeObjects until the recording is over. When the
- * recording is over, it will save all the ChangeObjects at once, so that they
- * will all be undone/redone at once
- * @param {ChangeManager} changeManager ChangeManager for which to start recording
- * @return Updated change manager
+ * ------ Miscellaneous ----
  */
-function startRecording(changeManager) {
-  // If we are already recording, and startRecording() is called, then something
-  // went wrong. We should throw an error to let the user know that something
-  // happened
-  if (changeManager.isRecording) {
-    throw new Error(
-      "Cannot start recording because this ChangeManager is already recording"
-    );
-  }
-
-  const newChangeManager = produce(changeManager, (draft) => {
-    // Reset the change list and set the isRecording flag to true
-    draft.recordedChanges = [];
-    draft.isRecording = true;
-  });
-
-  // Return a mutation of the change manager
-  return newChangeManager;
-}
 
 /**
  * Converts the graph to a string representation for exporting to a file.
  * @param {Graph} graph Graph on which to operate
- * @param {String} algorithmName Name of current algorithm
  * @returns String representation of the current graph
  */
-function toString(graph, algorithmName = "No Algorithm Running") {
+function toString(graph) {
   let content = "";
 
   // Possibly start with file identifier
@@ -1627,7 +1785,7 @@ function toString(graph, algorithmName = "No Algorithm Running") {
 
   // Loop over each node
   // Sort by sequence number first
-    // use sequence numbers to determine the order of appearance for nodes
+  // use sequence numbers to determine the order of appearance for nodes
   let idSequenceNumberPairs = [] 
   graph.nodes.entries().forEach((entry) => {
     idSequenceNumberPairs.push([entry[0], entry[1].sequenceNumber])
@@ -1655,6 +1813,7 @@ function toString(graph, algorithmName = "No Algorithm Running") {
       node.attributes.get("weight") !== undefined
         ? ` ${node.attributes.get("weight")}`
         : "";
+    // @todo not clear what's accomplished by the toFixed() and replace() incantations
     // Add the node line
     if (graph.type === "layered") {
         // Add the node line
@@ -1707,127 +1866,6 @@ function toString(graph, algorithmName = "No Algorithm Running") {
     });
   // Return the string
   return content;
-}
-
-/**
- * Undoes the ChangeObjects in the given change manager.
- * @param {Graph} graph Graph on which to operate
- * @param {ChangeManager} changeManager ChangeManager from which to undo
- * @returns Updated graph and change manager
- */
-function undo(graph, changeManager) {
-  // Check if there are any changes to undo
-  if (changeManager.index > 0) {
-    // Get the previous step and put its changes in reverse order (since we need to undo them in reverse)
-    const step = changeManager.changes[changeManager.index - 1].toReversed();
-
-    // Undo the change
-    const newGraph = produce(graph, (draft) => {
-      step.forEach((change) => {
-        console.log(`*UNDO* ${change.action}, change =`, change)
-        switch (change.action) {
-          case "addNode":
-            // when addNode is undone, the incident edges will have already been deleted
-            // - the corresponding change objects appear earlier in the list
-            draft.nodes.delete(change.current.id);
-            console.log("Undoing addNode, nodes =", draft.nodes);
-            break;
-          case "deleteNode":
-            // Here, the change objects for incident edges are later in the list and will be taken care of then
-            draft.nodes.set(
-              change.previous.id,
-              new Node(
-                change.previous.id,
-                change.previous.seqnum,
-                change.previous.position.x,
-                change.previous.position.y
-              )
-            );
-            let node = draft.nodes.get(change.previous.id);
-            change.previous.attributes.forEach((value, key) => {
-              node.attributes.set(key, value);
-            });
-            break;
-          case "addEdge":
-            draft.edges.delete(
-                `${change.current.source},${change.current.target}`
-            );
-            draft.nodes
-              .get(change.current.source)
-              .edges.delete(
-                `${change.current.source},${change.current.target}`
-              );
-            draft.nodes
-              .get(change.current.target)
-              .edges.delete(
-                `${change.current.source},${change.current.target}`
-              );
-            break;
-          case "deleteEdge":
-            draft.edges.set(`${change.previous.source},${change.previous.target}`,
-              new Edge(change.previous.source, change.previous.target)
-            );
-            draft.nodes
-              .get(change.previous.source)
-              .edges.add(
-                `${change.previous.source},${change.previous.target}`);
-            draft.nodes
-              .get(change.previous.target)
-              .edges.add(
-                `${change.previous.source},${change.previous.target}`)
-            let edge = getEdge(draft, change.previous.source, change.previous.target);
-            change.previous.attributes.forEach((value, key) => {
-              edge.attributes.set(key, value);
-            });
-            break;
-          case "setNodePosition":
-            draft.nodes.get(change.previous.id).position =
-              change.previous.position;
-            break;
-          case "setNodeAttribute":
-            draft.nodes
-              .get(change.previous.id)
-              .attributes.set(
-                change.previous.attribute.name,
-                change.previous.attribute.value
-              );
-            break;
-          case "setEdgeAttribute":
-            draft.getEdge(draft, change.previous.source, change.previous.target)
-              .attributes.set(
-                change.previous.attribute.name,
-                change.previous.attribute.value
-              );
-            break;
-          case "changeSequenceNumber":
-            console.log(`Undoing changeSequenceNumber, id = ${change.previous.id}, seq# = ${change.previous.number}`);
-            draft.nodes.get(change.previous.id).sequenceNumber = change.previous.number
-            break
-          case "setBannerText":
-            console.log(`undoing setBannerText, text = ${change.current.text}, previous = ${change.previous.text}`);
-            draft.banner.text = change.previous.text;
-            // does nothing - have to yield to the thread running the algorithm
-            // Keep display() silent when undoing a banner change.
-            if (change.current.shouldSpeak && SpeechInterface.speechIsOn()) {
-              SpeechInterface.speakText(`undoing ${change.current.text}`)
-            }
-            break
-          default:
-            throw new Error(`unrecognized undo action ${change.action}`)
-          }
-      });
-    });
-
-    const newChangeManager = produce(changeManager, (draft) => {
-      draft.index--;
-    });
-
-    // Return mutated graph and change manager to trigger re-render
-    return [newGraph, newChangeManager];
-  }
-
-  // If there are no changes, just return the original objects
-  return [graph, changeManager];
 }
 
 /** Export an object containing the interface */
