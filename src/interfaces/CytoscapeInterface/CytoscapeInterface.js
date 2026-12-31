@@ -193,14 +193,11 @@ function getElements(graph) {
   idSequenceNumberPairsSorted.forEach(pair => {
     const node = graph.nodes.get(pair[0]);
     elements.push(parseNode(graph, node));
-
-    // Loop over each edge sourced at this node
-    node.edges.forEach(edge => {
-      if ( node.id === edge.source ) {
-        elements.push(parseEdge(graph, edge));
-      }
-    });
   });
+
+  graph.edges.forEach( edge => {
+    elements.push(parseEdge(graph, edge))
+  })
   return elements;
 }
 

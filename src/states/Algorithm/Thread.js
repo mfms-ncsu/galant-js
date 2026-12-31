@@ -1243,10 +1243,11 @@ export {
     
     // Output functions
     display,
+    clearDisplay,
     speak,
     announce,
+    description,
     print,
-    setDirected,
     
     // List getters
     getNodes,
@@ -1259,6 +1260,7 @@ export {
     target,
     getEdgeBetween,
     other,
+    setDirected,
     
     // Graph editing
     addNode,

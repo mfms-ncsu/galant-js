@@ -17,6 +17,15 @@ import Tree from "../../states/Graph/Tree";
  */
 
 /**
+ * @return an edge id constructed from a given source and target
+ * @todo this is the only place outside of GraphInterface that "knows" about edge id's
+ *       should really be a global utility
+ */
+function constructEdgeId(source, target) {
+    return `${source},${target}`;
+}
+
+/**
  * Helper method for determining whether a file is a tree or not.
  * A file is a tree if it ends in the .tree extension
  * @param {String} name The name of the graph file
@@ -351,8 +360,7 @@ function addEdge(graph, source, target, attributes) {
         throw new Error(`Line ${lineNumber} - cannot create edge because the source node (${source}) does not exist in the graph`);
     if ( ! graph.nodes.has(target) )
         throw new Error(`Line ${lineNumber} - cannot create edge because the target node (${target}) does not exist in the graph`);
-    const sourceNode = graph.nodes.get(source)
-    if ( sourceNode.edges.get(`${source},${target}`) !== undefined ) {
+    if ( graph.edges.get(constructEdgeId(source, target)) !== undefined ) {
         throw new Error(`Line ${lineNumber} - edge from ${source} to ${target} already exists`)
     }
 
@@ -378,11 +386,11 @@ function addEdge(graph, source, target, attributes) {
     }
 
     // Add the edge to both the source and target's adjacency lists (sets)
-    graph.nodes.get(source).edges.add(`${source},${target}`);
-    graph.nodes.get(target).edges.add(`${source},${target}`);
+    graph.nodes.get(source).edges.add(constructEdgeId(source, target));
+    graph.nodes.get(target).edges.add(constructEdgeId(source, target));
 
     // add the edge to the graph's edge list
-    graph.edges.set(`${source},${target}`, edge);
+    graph.edges.set(constructEdgeId(source, target), edge);
 }
 
 /** Export an object containing the interface */
