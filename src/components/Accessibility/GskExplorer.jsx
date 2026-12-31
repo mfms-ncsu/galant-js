@@ -56,6 +56,24 @@ function parseAndRound(input) {
 }
 
 /**
+ * @return the source component of an edge id
+ * @todo should be a global utility - also used implicitly in GraphInterface
+ */
+function extractSource(edgeId) {
+    const parts = edgeId.split(',');
+    return parts[0]; 
+}
+
+/**
+ * @return the target component of an edge id
+ * @todo should be a global utility - also used implicitly in GraphInterface
+ */
+function extractTarget(edgeId) {
+    const parts = edgeId.split(',');
+    return parts[1]; 
+}
+
+/**
  * @returns a string consisting of the prefix,
  *  followed by a description of each attributes except
  * - ones that are false or empty strings
@@ -101,12 +119,16 @@ function attributesToString(prefix, element) {
     return `${parts.join(", ")}.`;
 }
 
+/**
+ * @return a list of id's of edges incident to the node whose id is nodeId
+ * Caution: returns a list of id's only, same as getIncidentEdges in GraphInterface
+ */
 function getConnections(graph, nodeId) {
     const node = graph.nodes.get(nodeId);
     console.log("-> getConnections", node)
-    if ( ! node) return [];
-    const edgeMap = node.edges;
-    const toReturn = [...edgeMap.values()];
+    if ( ! node ) return [];
+    const edgeSet = node.edges;
+    const toReturn = [...edgeSet];
     console.log("<- getConnections", toReturn) 
     return toReturn;
 
@@ -144,10 +166,9 @@ export default function GskExplorer() {
 
         if (gskMode && entry && entry.nodeId === currentNodeId) {
             const connections = getConnections(graph, currentNodeId);
-
-            const index = connections.findIndex(edge =>
-                edge.source === entry.edgeSource &&
-                edge.target === entry.edgeTarget
+            const index = connections.findIndex(edgeId =>
+                extractSource(edgeId) === entry.edgeSource &&
+                extractTarget(edgeId) === entry.edgeTarget
             );
 
             setConnectionIndex(index);
@@ -210,7 +231,7 @@ export default function GskExplorer() {
 
     useEffect(() => {
         function onKeyDown(event) {
-            if (!gskMode) return;
+            if ( ! gskMode ) return;
             if (matchesShortcut(event, shortcuts.gskStopSpeech)) {
                 event.preventDefault();
                 SpeechInterface.cancelSpeech();
@@ -222,12 +243,10 @@ export default function GskExplorer() {
                 SpeechInterface.cancelSpeech();
 
                 let skipped = false;
-                while (navigationHistory.current.length > 0) {
+                while ( navigationHistory.current.length > 0 ) {
                     const entry = navigationHistory.current.pop();
                     const previousNode = graph.nodes.get(entry.nodeId);
-                    if (
-                        !previousNode
-                    ) {
+                    if ( ! previousNode ) {
                         skipped = true;
                         continue;
                     }
@@ -258,36 +277,36 @@ export default function GskExplorer() {
             const move = matchesShortcut(event, shortcuts.gskMoveToNeighbor);
             const describe = matchesShortcut(event, shortcuts.gskDescribeNode);
 
-            if (!next && !previous && !move && !describe) return;
+            if ( ! next && ! previous && ! move && ! describe ) return;
             event.preventDefault();
 
             const node = graph.nodes.get(currentNodeId);
 
-            if (!node) {
+            if ( ! node ) {
                 SpeechInterface.cancelSpeech();
                 SpeechInterface.speakText("No current node available.");
                 return;
             }
 
             const connections = getConnections(graph, currentNodeId);
-            if (describe && !connections[connectionIndex]) {
-                let toSpeak = attributesToString(`Node ${currentNodeId}`,node);
+            if ( describe && ! connections[connectionIndex] ) {
+                let toSpeak = attributesToString(`Node ${currentNodeId}`, node);
                 toSpeak += `, ${connections.length} incident edge${connections.length === 1 ? "" : "s"}`;
                 SpeechInterface.cancelSpeech();
                 SpeechInterface.speakText(toSpeak);
                 return;
             }
 
-            if (!connections.length) {
+            if ( ! connections.length ) {
                 SpeechInterface.cancelSpeech();
                 SpeechInterface.speakText("No incident edges.");
                 return;
             }
 
-            if (move) {
-                const selectedEdge = connections[connectionIndex];
+            if ( move ) {
+                const selectedEdge = graph.edges.get(connections[connectionIndex]);
 
-                if (!selectedEdge) {
+                if ( ! selectedEdge ) {
                     SpeechInterface.cancelSpeech();
                     SpeechInterface.speakText(
                         "Choose a connection with Up or Down before moving."
@@ -321,7 +340,7 @@ export default function GskExplorer() {
                 setConnectionIndex(index);
             }
 
-            const edge = connections[index];
+            const edge = graph.edges.get(connections[index]);
             const neighborId = edge.source === currentNodeId
                 ? edge.target
                 : edge.source;

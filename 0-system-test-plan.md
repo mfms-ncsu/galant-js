@@ -93,7 +93,7 @@ Make sure there are tests that use keyboard shortcuts as well as buttons.
 
 ### Graph searches
 
-Run these on both undirected and directed graphs; dfs-scc forces the graph to be directed. Make sure both the back and forward buttons/arrow keys work. The restart feature does not work consistently for some reason. This may be slow reaction for algorithms that ask for a start node.
+Run these on both undirected and directed graphs; dfs-scc forces the graph to be directed. Make sure both the back and forward buttons/arrow keys work.
 
 1. Run bfs on g-12; start at any node if undirected; at node 1 if directed; bfs does not have restart capability when some nodes are unreachable. ***Displayed messages may persist when an algorithm terminates, sometines resulting in strange behavior.***
 2. Run dfs on g-12; start anywhere if undirected; if directed, start at nodes 7, 4, and 1; also try an illegal starting point before choosing 4 (e.g. 11); dfs could be more informative about the edges it is exploring; and it could let you know when it's done (same for other search algorithms)

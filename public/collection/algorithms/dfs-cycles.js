@@ -55,6 +55,7 @@ step(() => {
 let unvisited = new Set(getNodes());
 let start = promptNodeFrom("Enter start node:", unvisited);
 while ( unvisited.size > 0 ) {
+    highlight(start)
     visit(start)
     if ( unvisited.size == 0 ) break
     start = promptNodeFrom("Some nodes have not been visited. Enter another start node:", unvisited);

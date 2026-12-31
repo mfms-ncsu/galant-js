@@ -348,7 +348,7 @@ function undo(graph, changeManager) {
               );
             break;
           case "setEdgeAttribute":
-            draft.getEdge(draft, change.previous.source, change.previous.target)
+            getEdge(draft, change.previous.source, change.previous.target)
               .attributes.set(
                 change.previous.attribute.name,
                 change.previous.attribute.value
@@ -1333,7 +1333,7 @@ function setEdgeAttribute(graph, changeManager, source, target, name, value) {
 
   const newGraph = produce(graph, (draft) => {
     // Get a reference to the edge
-    const edge = draft.getEdge(source, target);
+    const edge = getEdge(draft, source, target);
 
     // Update the edge's attribute
     edge.attributes.set(name, value);

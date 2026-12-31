@@ -1,4 +1,4 @@
-c This graph has a node with a label before a weight,
+c This graph has a node with a label and no weight,
 c an edge with a highlight and color after weight,
 c and a node with a shape after weight.
 n 1 2 3 label:AA highlighted:true
