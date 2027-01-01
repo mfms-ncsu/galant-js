@@ -63,9 +63,10 @@ export default function ControlFeedback() {
                         || `Welcome to ${controlName(dialog) || "this dialog"}.`;
                     let instruction = "Use Tab to move between controls.";
                     if (/^close\b/i.test(name)) {
-                        instruction = "Press Enter to close, or Tab to explore.";
+                        instruction = "Press Enter to close.";
                     }
-                    announce(`${introduction} ${name}${state} is selected. ${instruction}`);
+                    // announce(`${introduction} ${name}${state} is selected ${instruction}`);
+                    announce(`${introduction} ${instruction}`);
                     return;
                 }
                 announce(name + state);
@@ -77,10 +78,10 @@ export default function ControlFeedback() {
             if (!control || control.closest('[data-workflow-dialog]')) {
                 return;
             }
-            const name = controlName(control);
-            if (name) {
-                announce("Selected " + name);
-            }
+            // const name = controlName(control);
+            // if (name) {
+            //     announce("Selected " + name);
+            // }
         }
 
         function onChange(event) {

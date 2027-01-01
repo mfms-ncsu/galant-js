@@ -51,7 +51,8 @@ export default function HelpPopover() {
 
     useEffect(() => {
         if (!isOpen) {
-            setActiveIndex(0);
+            // make sure first section is spoken first
+            setActiveIndex(-1);
             announcedOpen.current = false;
             return undefined;
         }
@@ -107,10 +108,10 @@ export default function HelpPopover() {
                 event.stopPropagation();
                 selectSection(activeIndex + 1);
             } else if (matchesShortcut(event, shortcuts.helpRepeatSection)) {
-                // Let Space activate the focused control.
-                if (event.target.closest('button, a, [role="button"], [role="switch"]')) {
-                    return;
-                }
+                // Let Space activate the focused control. - causes space to exit
+                // if (event.target.closest('button, a, [role="button"], [role="switch"]')) {
+                //     return;
+                // }
                 event.preventDefault();
                 event.stopPropagation();
                 if (SpeechInterface.speechIsOn()) {
@@ -147,16 +148,14 @@ export default function HelpPopover() {
                                 </Dialog.Title>
                                 <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
                                     Up and down arrows move between sections. Space repeats the current section.
-                                    Space activates a focused button.
                                 </p>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setIsOpen(false)}
                                 className="rounded-md p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
-                                aria-label="Close help"
+                                aria-label="Close"
                             >
-                                ✕
                             </button>
                         </div>
 

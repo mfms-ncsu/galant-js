@@ -6,46 +6,76 @@ export const helpSections = [
         id: "overview",
         title: "Getting started",
         paragraphs: [
-            "Galant lets you load a graph and follow an algorithm one step at a time. Press 'v' to turn speech on or off.",
-            "Use Tab and Shift+Tab to move between controls. Press Enter or Space to activate a button.",
-            "Use Up and Down arrows to move between sections in the instructions. Press Space to hear the section again. Plus and minus speed up or slow down speech speed. Hit H or Escape to close instructions.",
+            "Use Up and Down arrows to move between sections in the instructions. Press Space to hear a section again. Hit return/enter to close instructions.",
+            "Galant lets you load a graph and follow an algorithm one step at a time. Press 'v' to turn speech on or off.  Plus and minus speed up or slow down speech speed.",
         ],
     },
     {
+        id: "workflow",
+        title: "Typical workflow",
+        paragraphs: [
+            "A typical workflow is: load a graph, load an algorithm and step through the algorithm.",
+            "You can run the same algorithm on a different graph if you load the new graph while the algorithm is running. Doing so will automatically restart the algorithm on the new graph.", 
+            "Or you can load a new algorithm and run it on the same graph. The next section explains how to load graphs and algorithms."
+        ]
+    },
+    {
         id: "load",
-        title: "Load a graph and algorithm",
+        title: "Load a graph or algorithm",
         items: [
-            "From the main window, press G for the Graph Editor. Press Ctrl+Shift+O to open a file or Ctrl+Shift+E for Examples.",
-            "In Examples, use Up and Down to choose a file and Enter to open it in the editor. Escape closes Examples.",
-            "Press Ctrl+Shift+L to load the open file into the main window. Return there and press A for the Algorithm Editor. Choose and load an algorithm the same way.",
+            "From the main window, press 'g' for the graph editor or 'a' (ae) for the algorithm editor. In an editor, Ctrl+Shift+E gives a list of examples.",
+            "Within this list, use up/down arrows to choose an example and return/enter to open it in the editor. Escape will close the examples without making a choice.",
+            "Press Ctrl+Shift+L to load the chosen graph or algorithm.",
         ],
     },
     {
         id: "run-algorithm",
         title: "Run an algorithm",
         paragraphs: [
-            "In the main window, Right arrow steps forward and Left arrow steps back. You can also click the arrows below the graph. Moving to another step stops the previous narration.",
-            "Press semicolon to restart, X to export the current graph, or Q to exit. Load another algorithm to reuse the graph. Loading a different graph starts the selected algorithm again.",
+            "In the main window, Right arrow steps forward and left arrow steps back.  Stepping forward or back interrupts the current spoken narration and begins the  narration for the next step.",
+            "Press semicolon to restart the algorithm or 'q' to exit. You should restart unless you want to change the current graph before running the algorithm again.",
+            "The most important change for most algorithms is whether or not the graph is directed; press 'd' to change from undirected to directed or vice-versa.",
         ],
     },
     {
         id: "explore",
         title: "Explore with the keyboard",
         paragraphs: [
-            "Press Shift+G to switch graph exploration mode on or off. The mode change is spoken even when ordinary speech is off.",
+            "Press Shift+G to switch graph exploration mode on or off.",
             "In exploration mode, use up and down arrows select an edge incident on current node. A right arrow follows the edge to its other endpoint and a left arrow returns you to the previous node. Use the space key to repeat the description of the current node. Escape stops narration.",
             "Exploration is turned off when an algorithm is started.",
         ],
     },
     {
+        id: "shortcuts-main",
+        title: "Keyboard shortcuts in main window",
+        paragraphs: [
+            "escape will usually exit from any menu or window",
+            "'h' for help",
+            "'a' and 'g' for algorithm and graph editors, respectively",
+            "Shift-G to enter or exit exploration (GSK) mode",
+            "'z' and 'y' to undo and redo edit operations, respectively",
+            "'s' to save the main window graph to the graph editor",
+            "'d' for changing from directed to undirected graph or vice versa; this is not an edit operation",
+            "'p' for the preferences menu",
+            "'e' and 'n' for menus setting edge and node display options, respectively",
+        ],
+    },
+    {
+        id: "shortcuts-editor",
+        title: "Keyboard shortcuts in editor windows",
+        paragraphs: [
+            "Control-Shift-L for loading the current graph or algorithm; in case of an algorithm, loading it also starts running it.",
+            "Control-Shift-E for a menu of examples",
+            "Control-Shift-O for opening a file stored on the computer",
+            "Control-Shift-S for saving a file to the computer",
+        ],
+    },
+    {
         id: "preferences",
-        title: "Preferences and graph editing",
+        title: "Preferences",
         paragraphs: [
             "Hit 'p' or the Preferences button to specify preferences such as speech speed, graph appearance, or editor settings. Tab through the settings and hit Return or Done to close.",
-            "Use Layout to fit or arrange the graph. Press 'n' for node settings or 'e' for edge settings.",
-            "Shortcut 'd' toggles directness of edges",
-             "In edit mode, 'z' undoes a change, 'y' redoes it, and 'r' reverts, undoes all changes.",
-            "Press 's' to copy graph edits to the graph editor. Use Ctrl+Shift+S in an editor to download its file.",
         ],
     },
     {

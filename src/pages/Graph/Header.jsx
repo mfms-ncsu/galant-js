@@ -49,6 +49,19 @@ function openGraphEditor() {
 }
 
 /**
+ * Speaks the state of directedness.
+ * @param directed true iff the graph is now directed
+ */
+function speakDirectedness(directed) {
+    if ( ! directed ) {
+        SpeechInterface.interruptAndSpeak("Edges are now undirected");
+    }
+    else {
+        SpeechInterface.interruptAndSpeak("Graph is now directed. All edges point from  source to target.");
+    }
+}
+
+/**
  * Opens the algorithm editor in a new window.
  * Preferred over a Link to ensure only one instance open at a time. 
  */
@@ -98,7 +111,14 @@ export default function Header() {
     useEffect(() => {
         function onKeyDown(event) {
             if ( matchesShortcut(event, shortcuts.toggleDirected) ) {
-                setGraph(GraphInterface.setDirected(graph, ! GraphInterface.isDirected(graph)))
+                if ( GraphInterface.isDirected(graph) ) {
+                    setGraph(GraphInterface.setDirected(graph, false));
+                    speakDirectedness(false);
+                }
+                else {
+                    setGraph(GraphInterface.setDirected(graph, true));
+                    speakDirectedness(true);
+                }
             }
         }
         window.addEventListener("keydown", onKeyDown);
