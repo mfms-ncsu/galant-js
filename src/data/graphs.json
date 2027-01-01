@@ -1,137 +1,27 @@
 [
 	{
-		"name": "blank.gph",
-		"content": "",
-		"description": ""
+		"name": "n-c-map.gph",
+		"content": "c A map of major cities in North Carolina.\nc Edge weights are distances between cities in miles.\n\nn Asheville 0 50 \nn Hickory 100 50 \nn Winston-Salem 200 0 \nn Greensboro 276 15 \nn Durham 350 0 \nn Raleigh 400 50 \nn Charlotte 161 104 \nn Fayettville 350 100 \nn Wilmington 500 200 \ne Asheville Hickory 75 \ne Asheville Charlotte 136 \ne Hickory Winston-Salem 72 \ne Hickory Charlotte 64 \ne Winston-Salem Charlotte 75 \ne Winston-Salem Greensboro 33 \ne Greensboro Durham 53 \ne Raleigh Durham 40 \ne Fayettville Raleigh 78 \ne Raleigh Wilmington 114 \ne Greensboro Charlotte 86 \ne Charlotte Fayettville 169 \ne Fayettville Wilmington 105\ne Fayettville Greensboro 93\n",
+		"description": " A map of major cities in North Carolina.\n Edge weights are distances between cities in miles."
 	},
 	{
-		"name": "template.gph",
-		"content": "c This is a template for a (non layered) graph.\nc Lines have four forms, beginning with 'c', 'g', 'n', or 'e'\nc   - 'c' followed by any text is a comment\nc   - 'g' (optional) is followed by # of nodes and # of edges\nc   - 'n ID X Y [W]' denotes a node with the given id at position (X,Y) and weight W\nc      see the User Manual (select Help to find the link) for info about other attributes\nc   - 'e S T [W]' denotes an edge with source S, target T and weight W; plus other attributes\nc   - other attributes have the form 'atttribute:value'; they include shape, color, ...",
-		"description": " This is a template for a (non layered) graph.\n Lines have four forms, beginning with 'c', 'g', 'n', or 'e'\n   - 'c' followed by any text is a comment\n   - 'g' (optional) is followed by # of nodes and # of edges\n   - 'n ID X Y [W]' denotes a node with the given id at position (X,Y) and weight W\n      see the User Manual (select Help to find the link) for info about other attributes\n   - 'e S T [W]' denotes an edge with source S, target T and weight W; plus other attributes\n   - other attributes have the form 'atttribute:value'; they include shape, color, ..."
+		"name": "u-s-map.gph",
+		"content": "c A map of some major cities of the United States.\nc City names have dashes between words. For example, Los-dash-Angeles.\nc Edge weights are roughly hundreds of miles as the crow flies.\n\nn Los-Angeles 1 13 \nn Las-Vegas 6 10 \nn Salt-Lake-City 8 5 \nn Denver 14 6 \nn Chicago 29 4 \nn Dallas 23 14 \nn New-York 41 3 \nn Atlanta 36 12 \nn Miami 42 18 \n\ne Los-Angeles Las-Vegas 3 \ne Los-Angeles Salt-Lake-City 5 \ne Los-Angeles Chicago 15\ne Los-Angeles Dallas 11\ne Las-Vegas Denver 4\ne Las-Vegas Salt-Lake-City 3\ne Las-Vegas Dallas 9\ne Salt-Lake-City Denver 3\ne Denver Chicago 8\ne Denver Dallas 6\ne Denver Atlanta 11\ne Chicago Atlanta 5\ne Chicago New-York 6\ne Dallas Chicago 6\ne Dallas Atlanta 7\ne Dallas Miami 10\ne Dallas New-York 11\ne New-York Miami 8\ne Atlanta Miami 4\ne Atlanta New-York 5\n",
+		"description": " A map of some major cities of the United States.\n City names have dashes between words. For example, Los-dash-Angeles.\n Edge weights are roughly hundreds of miles as the crow flies."
 	},
 	{
-		"name": "speech-test.gph",
-		"content": "c a graph for testing sonification of depth-first search: start at node alpha\nc Current Algorithm: No Algorithm Running\n\nn alpha 3 1 \nn beta 1 2 \nn charly 2 3 \nn delta 0 4 \nn edward 2 2 \ne alpha beta \ne alpha charly \ne beta charly \ne beta edward \ne charly delta \ne edward charly\ne delta beta \ne edward alpha \n",
-		"description": " a graph for testing sonification of depth-first search: start at node alpha\n Current Algorithm: No Algorithm Running"
+		"name": "animals.gph",
+		"content": "c Nodes are names of animals.\nc An edge from one animal to another means that the former ends with a letter that the latter begins with.\n\nn ant 23 21 \nn cat 17 2 \nn tiger 20 11 \nn rhino 32 9 \nn ocelot 27 0 \nn egret 13 18 \nn coyote 4 11 \nn puma 35 21 \nn octopus 45 9 \nn sheep 48 20 \nn fennec 7 4 \ne ant tiger 10\ne cat tiger 9\ne tiger rhino 12 \ne tiger fennec 12\ne rhino ocelot 10\ne rhino octopus 13\ne ocelot tiger 13\ne egret tiger 10\ne coyote egret 11\ne puma ant 12\ne octopus sheep 11\ne sheep puma 13\ne fennec cat 10\ne fennec coyote 8\n",
+		"description": " Nodes are names of animals.\n An edge from one animal to another means that the former ends with a letter that the latter begins with."
 	},
 	{
-		"name": "dt-11.gph",
-		"content": "c unweighted, based on a Delaunay triangulation\nc if directed, all nodes are reachable from anywhere, so strongly connected\nn 1 50 20\nn 2 30 20\nn 3 5 60\nn 4 35 5\nn 5 20 50\nn 6 10 30\nn 7 25 30\nn 8 50 60\nn 9 40 35\nn 10 5 40\nn 11 60 40\ne 1 9\ne 1 8\ne 1 4\ne 4 2\ne 2 6\ne 2 7\ne 2 9\ne 3 10\ne 3 8\ne 5 3\ne 4 9\ne 4 6\ne 5 7\ne 5 6\ne 10 5\ne 5 8\ne 6 10\ne 6 7\ne 7 8\ne 7 9\ne 8 9\ne 8 11\ne 11 1\n",
-		"description": " unweighted, based on a Delaunay triangulation\n if directed, all nodes are reachable from anywhere, so strongly connected"
-	},
-	{
-		"name": "du-16.gph",
-		"content": "c A weighted graph with 16 vertices and 24 edges\ng 16 24\nn 1 400 400\nn 2 410 505\nn 3 304 378\nn 4 537 406\nn 5 480 340\nn 6 47 232\nn 7 500 220\nn 8 255 182\nn 9 431 118\nn 10 260 500\nn 11 -22 335\nn 12 148 497\nn 13 334 442\nn 14 358 75\nn 15 97 350\nn 16 396 279\ne 16 7 24\ne 4 5 18\ne 5 7 25\ne 6 8 43\ne 6 11 25\ne 1 3 20\ne 10 12 23\ne 3 6 60\ne 3 12 40\ne 10 2 31\ne 2 4 33\ne 7 9 25\ne 8 14 30\ne 4 13 42\ne 15 16 62\ne 1 2 22\ne 11 12 47\ne 1 5 21\ne 11 15 24\ne 13 15 51\ne 13 10 19\ne 9 14 17\ne 14 16 42\ne 8 9 38\n",
-		"description": " A weighted graph with 16 vertices and 24 edges"
+		"name": "dual-16.gph",
+		"content": "c A weighted graph with 16 vertices and 24 edges.\nc This is the dual of a Delaunay triangulation,\nc which means every node has exactly three neighbors.\ng 16 24\nn 1 400 400\nn 2 410 505\nn 3 304 378\nn 4 537 406\nn 5 480 340\nn 6 47 232\nn 7 500 220\nn 8 255 182\nn 9 431 118\nn 10 260 500\nn 11 -22 335\nn 12 148 497\nn 13 334 442\nn 14 358 75\nn 15 97 350\nn 16 396 279\ne 16 7 24\ne 4 5 18\ne 5 7 25\ne 6 8 43\ne 6 11 25\ne 1 3 20\ne 10 12 23\ne 3 6 60\ne 3 12 40\ne 10 2 31\ne 2 4 33\ne 7 9 25\ne 8 14 30\ne 4 13 42\ne 15 16 62\ne 1 2 22\ne 12 11 47\ne 1 5 21\ne 11 15 24\ne 13 15 51\ne 13 10 19\ne 9 14 17\ne 14 16 42\ne 8 9 38\n",
+		"description": " A weighted graph with 16 vertices and 24 edges.\n This is the dual of a Delaunay triangulation,\n which means every node has exactly three neighbors."
 	},
 	{
 		"name": "g-12.gph",
-		"content": "c A geometric graph with 12 nodes and 22 edges;\nc a useful example for most algorithms.\ng 12 22\nn 1 93 308 1\nn 2 356 45 1\nn 3 222 108 1\nn 4 520 158 1\nn 5 379 236 1\nn 6 252 329 1\nn 7 472 310 1\nn 8 618 341 1\nn 9 389 408 1\nn 10 241 473 1\nn 11 525 478 1\nn 12 360 562 1\ne 1 3 48\ne 2 3 30\ne 1 6 33\ne 1 10 45\ne 3 6 45\ne 3 4 61\ne 4 2 40\ne 4 5 33\ne 4 8 42\ne 5 3 41\ne 5 6 32\ne 5 7 24\ne 6 9 32\ne 7 6 45\ne 8 7 30\ne 9 8 48\ne 8 11 34\ne 9 10 33\ne 9 11 31\ne 10 11 57\ne 11 12 38\ne 12 10 30\n",
-		"description": " A geometric graph with 12 nodes and 22 edges;\n a useful example for most algorithms."
-	},
-	{
-		"name": "weighted_6.gph",
-		"content": "c small weighted graph to illustrate the difference between directed and undirected shortest paths\nc start at node A, end at node F if prompted\nn A 110 85\nn B 300 85\nn C 65 350\nn D 300 200\nn E 200 400\nn F 400 350\ne A B 1\ne A D 4\ne D C 1\ne A C 1\ne C E 5\ne E D 4\ne B D 3\ne D F 6\ne E F 1\n",
-		"description": " small weighted graph to illustrate the difference between directed and undirected shortest paths\n start at node A, end at node F if prompted"
-	},
-	{
-		"name": "weighted_7.gph",
-		"content": "c another example to use for shortest paths\nc start at node 1 if directed, anywhere if undirected; end at node 3\nn 1 60 30\nn 2 30 30\nn 3 10 10\nn 4 45 40\nn 5 20 10\nn 6 10 30\nn 7 30 20\ne 1 2 9\ne 1 4 6\ne 1 7 12\ne 1 5 16\ne 2 4 5\ne 2 6 6\ne 2 7 3\ne 4 6 10\ne 7 5 7\ne 7 6 5\ne 5 3 4\ne 6 5 7\ne 6 3 11\n",
-		"description": " another example to use for shortest paths\n start at node 1 if directed, anywhere if undirected; end at node 3"
-	},
-	{
-		"name": "map.gph",
-		"content": "c A map of North Carolina with edges representing distances between cities\nc Current Algorithm: No Algorithm Running\n\nn Ashville 0 50 \nn Hickory 100 50 \nn Winston-Salem 200 0 \nn Greensboro 276 15 \nn Durham 350 0 \nn Raleigh 400 50 \nn Charlotte 161 104 \nn Fayettville 350 100 \nn Wilmington 500 200 \ne Ashville Hickory 75 \ne Ashville Charlotte 136 \ne Hickory Winston-Salem 72 \ne Hickory Charlotte 64 \ne Winston-Salem Charlotte 75 \ne Winston-Salem Greensboro 33 \ne Greensboro Durham 53 \ne Raleigh Durham 40 \ne Raleigh Fayettville 78 \ne Raleigh Wilmington 114 \ne Charlotte Greensboro 86 \ne Charlotte Fayettville 169 \ne Fayettville Wilmington 105 \n",
-		"description": " A map of North Carolina with edges representing distances between cities\n Current Algorithm: No Algorithm Running"
-	},
-	{
-		"name": "dt-40.gph",
-		"content": "c a weighted graph with 40 vertices and 60 edges\nc good for illustrating the A* search - shortest-path.js\nc you may want to hide the edge weights using the Edges menu\ng 40 60\n\nn 29 871 537 1 \nn 38 643 361 1 \nn 7 755 159 1 \nn 10 407 83 1 \nn 31 584 256 1 \nn 33 846 186 1 \nn 23 1120 183 1 \nn 27 930 82 1 \nn 35 885 662 1 \nn 15 695 811 1 \nn 34 361 776 1 \nn 13 208 299 1 \nn 32 477 303 1 \nn 5 387 237 1 \nn 11 808 0 1 \nn 30 1116 317 1 \nn 36 891 324 1 \nn 4 455 641 1 \nn 8 247 680 1 \nn 1 506 583 1 \nn 2 372 453 1 \nn 3 246 417 1 \nn 9 488 857 1 \nn 37 163 597 1 \nn 39 363 591 1 \nn 19 797 742 1 \nn 21 32 795 1 \nn 22 144 830 1 \nn 25 -35 634 1 \nn 28 36 474 1 \nn 40 545 456 1 \nn 6 702 576 1 \nn 24 119 368 1 \nn 20 1034 647 1 \nn 26 1064 410 1 \nn 14 175 729 1 \nn 16 773 305 1 \nn 12 286 954 1 \nn 18 889 409 1 \nn 17 652 54 1 \ne 38 29 30 \ne 35 29 17 \ne 40 38 45 \ne 10 7 35 \ne 7 11 20 \ne 7 16 32 \ne 10 17 24 \ne 31 33 35 \ne 31 32 43 \ne 36 33 28 \ne 27 23 25 \ne 23 30 24 \ne 33 27 23 \ne 15 34 34 \ne 19 15 41 \ne 34 39 32 \ne 13 32 38 \ne 24 13 36 \ne 32 40 19 \ne 13 5 22 \ne 5 10 39 \ne 11 27 26 \ne 11 17 27 \ne 30 36 28 \ne 36 38 33 \ne 8 4 31 \ne 4 9 25 \ne 14 8 18 \ne 1 4 33 \ne 1 6 40 \ne 2 1 34 \ne 2 3 32 \ne 5 2 34 \ne 3 24 23 \ne 3 8 31 \ne 15 9 28 \ne 9 12 30 \ne 37 39 41 \ne 39 40 46 \ne 19 35 37 \ne 21 22 22 \ne 25 21 26 \ne 22 34 47 \ne 25 28 24 \ne 37 25 25 \ne 28 37 21 \ne 6 19 24 \ne 6 18 51 \ne 28 24 31 \ne 26 20 21 \ne 20 35 25 \ne 26 30 26 \ne 29 26 36 \ne 14 21 21 \ne 16 23 53 \ne 16 18 35 \ne 12 14 34 \ne 12 22 23 \ne 18 20 30 \ne 17 31 22 \n",
-		"description": " a weighted graph with 40 vertices and 60 edges\n good for illustrating the A* search - shortest-path.js\n you may want to hide the edge weights using the Edges menu"
-	},
-    {
-        "name": "Sorting-Graphs",
-        "content": "nothing",
-        "description": "The following two graphs are intended for sorting algorithms"
-    },
-	{
-		"name": "sorting_08.gph",
-		"content": "c A sorting graph for use with sorting algorithms only; has 8 nodes, no edges\ng 4 0\nn 1 1 1 4\nn 2 2 1 2\nn 3 3 1 2\nn 4 4 1 2\nn 5 5 1 4\nn 6 6 1 5\nn 7 7 1 3\nn 8 8 1 1\n",
-		"description": " A sorting graph for use with sorting algorithms only; has 8 nodes, no edges"
-	},
-	{
-		"name": "sorting_13.gph",
-		"content": "c another sorting graph with 13 vertices\ng 13 0\nn 0 0 1 35\nn 1 1 1 4\nn 2 2 1 22\nn 3 3 1 50\nn 4 4 1 61\nn 5 5 1 59\nn 6 6 1 44\nn 7 7 1 16\nn 8 8 1 62\nn 9 9 1 84\nn 10 10 1 12\nn 11 11 1 5\nn 12 12 1 22\n",
-		"description": " another sorting graph with 13 vertices"
-	},
-	{
-		"name": "h3p7.gph",
-		"content": "c DFA from Sipser text, Homework 3, problem 7\nc start at 0; if F = {3}, language = {odd # of a's, ends with b}\ng 4 8\nn 0 1 1\nn 1 2 1\nn 2 1 3\nn 3 2 2\ne 0 2 label:a\ne 0 1 label:b\ne 1 2 label:a\ne 1 1 label:b\ne 2 0 label:a\ne 2 3 label:b\ne 3 0 label:a\ne 3 3 label:b",
-		"description": " DFA from Sipser text, Homework 3, problem 7\n start at 0; if F = {3}, language = {odd # of a's, ends with b}"
-	},
-	{
-		"name": "dfa_hu_2_29_b.gph",
-		"content": "c This a DFA based on the Hopcroft and Ullman 1979 text, Figure 2.29(b)\ng 4 8\nn 0 1 1\nn 1 2 2\nn 2 2 3\nn 3 3 1\ne 0 0 label:a\ne 0 1 label:b\ne 1 2 label:a\ne 1 1 label:b\ne 2 0 label:a\ne 2 3 label:b\ne 3 0 label:a\ne 3 1 label:b",
-		"description": " This a DFA based on the Hopcroft and Ullman 1979 text, Figure 2.29(b)"
-	},
-	{
-		"name": "ss_ba_ne_ab.gph",
-		"content": "c DFA for strings that contain ba as a substring and do not end in ab\nc start state is 0, F = {4,6}\ng 7 14\n\nn 0 1 1 \nn 1 2 1 \nn 2 3 1 \nn 3 2 2 \nn 4 3 2 \nn 5 2 3 \nn 6 3 3 \ne 0 1 label:a\ne 0 3 label:b\ne 1 1 label:a\ne 1 2 label:b\ne 2 4 label:a\ne 2 3 label:b\ne 3 4 label:a\ne 3 3 label:b\ne 4 4 label:a\ne 4 5 label:b\ne 5 4 label:a\ne 5 6 label:b\ne 6 4 label:a\ne 6 6 label:b\n",
-		"description": " DFA for strings that contain ba as a substring and do not end in ab\n start state is 0, F = {4,6}"
-	},
-	{
-		"name": "empty.tree",
-		"content": "c this is an empty tree\nc for use with algorithms that build trees from scratch\n",
-		"description": " this is an empty tree\n for use with algorithms that build trees from scratch"
-	},
-	{
-		"name": "bs-example.tree",
-		"content": "r bs-example\nc a binary search tree used as a starting point for illustrating deletion\nc in the Goodrich, Tamassia and Goldwasser data structures text\n\nn 0 0 0 7 \nn 1 0 0 1 \nn 2 0 0 8 weightInNode:true weightHidden:true\nn 4 0 0 dummy:true\nn 3 0 0 5 \nn 5 0 0 3 \nn 6 0 0 dummy:true\nn 7 0 0 2 \nn 8 0 0 4 weightInNode:true weightHidden:true\ne 0 1 \ne 0 2 \ne 1 3 \ne 1 4 \ne 3 5 \ne 3 6 \ne 5 7 \ne 5 8 \n",
-		"description": " a binary search tree used as a starting point for illustrating deletion\n in the Goodrich, Tamassia and Goldwasser data structures text"
-	},
-	{
-		"name": "rb-example.tree",
-		"content": "r rb-example\nc used as a starting point for illustrating deletion in a red/black tree\nc in the Goodrich, Tamassia and Goldwasser data structures text\n\nn 1 0 0 3 color:pink label:1 borderColor:red\nn 3 0 0 5 color:pink label:3 borderColor:red\nn 9 0 0 label:9 dummy:true\nn 10 0 0 label:10 dummy:true\nn 11 0 0 label:11 dummy:true\nn 12 0 0 label:12 dummy:true\nn 5 0 0 label:5 dummy:true\nn 13 0 0 label:13 dummy:true\nn 7 0 0 14 borderWidth:6 color:gray label:7 borderColor:black\nn 14 0 0 label:14 dummy:true\nn 17 0 0 label:17 dummy:true\nn 18 0 0 17 color:pink label:18 borderColor:red\nn 16 0 0 label:16 dummy:true\nn 19 0 0 label:19 dummy:true\nn 20 0 0 label:20 dummy:true\nn 2 0 0 7 color:pink label:2 borderColor:red\nn 15 0 0 16 color:pink label:15 borderColor:red\nn 0 0 0 4 borderWidth:6 color:gray label:0 borderColor:black\nn 4 0 0 12 borderWidth:6 color:gray label:4 borderColor:black\nn 6 0 0 15 borderWidth:6 color:gray label:6 borderColor:black\nn 8 0 0 18 borderWidth:6 color:gray label:8 borderColor:black\ne 0 1 \ne 0 3 \ne 1 9 \ne 1 10 \ne 2 0 \ne 2 4 \ne 3 11 \ne 3 12 \ne 4 5 \ne 4 13 \ne 6 14 \ne 6 17 \ne 7 2 \ne 7 15 \ne 8 18 \ne 8 16 \ne 15 6 \ne 15 8 \ne 18 19 \ne 18 20 \n",
-		"description": " used as a starting point for illustrating deletion in a red/black tree\n in the Goodrich, Tamassia and Goldwasser data structures text"
-	},
-	{
-		"name": "bst-unbalanced.tree",
-		"content": "r bst-unbalanced\nc a very unbalanced binary search tree\n\nn 0 0 0 6 \nn 1 0 0 4 \nn 2 0 0 7 weightInNode:true weightHidden:true\nn 4 0 0 dummy:true\nn 3 0 0 12 \nn 5 0 0 10 \nn 6 0 0 dummy:true\nn 7 0 0 1 \nn 8 0 0 5 weightInNode:true weightHidden:true\nn 10 0 0 8 weightInNode:true weightHidden:true\nn 9 0 0 11 \nn 12 0 0 dummy:true\nn 11 0 0 9 \nn 14 0 0 dummy:true\nn 13 0 0 2 \nn 16 0 0 dummy:true\nn 15 0 0 3 \ne 0 1 \ne 0 2 \ne 1 7 \ne 1 8 \ne 2 3 \ne 2 4 \ne 3 5 \ne 3 6 \ne 5 9 \ne 5 10 \ne 7 13 \ne 7 14 \ne 10 11 \ne 10 12 \ne 13 15 \ne 13 16 \n",
-		"description": " a very unbalanced binary search tree"
-	},
-	{
-		"name": "balanced-tree.tree",
-		"content": "b balanced-tree\nc a tree with height 3 in which every root-leaf path has the same length\nn 1 0 0\nn 2 0 0\nn 3 0 0\nn 4 0 0\nn 5 0 0\nn 6 0 0\nn 7 0 0\nn 8 0 0\nn 9 0 0\nn 10 0 0\nn 11 0 0\nn 12 0 0\nn 13 0 0\nn 14 0 0\ne 1 2\ne 1 3\ne 2 4\ne 2 5\ne 3 6\ne 3 7\ne 4 8\ne 4 9\ne 5 10\ne 6 11\ne 6 12\ne 6 13\ne 7 14",
-		"description": " a tree with height 3 in which every root-leaf path has the same length"
-	},
-	{
-		"name": "unbalanced.tree",
-		"content": "r unbalanced\nc an unbalanced, non-binary tree\nc nodes are sorted left to right by increasing weight\nn 13 0 0 -96\nn 5 0 0 -96\nn 7 0 0 -77\nn 14 0 0 -76\nn 2 0 0 -65\nn 1 0 0 -53\nn 3 0 0 -42\nn 10 0 0 -22\nn 12 0 0 -20\nn 4 0 0 -20\nn 8 0 0 -11\nn 6 0 0 -7\nn 11 0 0 -3\nn 9 0 0 \ne 2 4 0\ne 1 2 69 \ne 1 3 74 \ne 2 5 93 \ne 2 6 43 \ne 4 7 48 \ne 4 8 70 \ne 7 10 94 \ne 7 11 74 \ne 7 12 64 \ne 7 9 61 \ne 9 13 62 \ne 9 14 2 \n",
-		"description": " an unbalanced, non-binary tree\n nodes are sorted left to right by increasing weight"
-	},
-	{
-		"name": "lg-template.sgf",
-		"content": "c This is a template for a layered graph.\nc The only difference from that of an ordinary graph is a required title line starting with 't';\nc  it has the form 't NAME [#_nodes #_edges #_layers]'\nt graph_name\n",
-		"description": " This is a template for a layered graph.\n The only difference from that of an ordinary graph is a required title line starting with 't';\n  it has the form 't NAME [#_nodes #_edges #_layers]'"
-	},
-	{
-		"name": "ex_10.sgf",
-		"content": "c A small two-layer example\nt ex_10 10 12 2\nn 0 0 0\nn 1 0 1\nn 2 0 2\nn 3 0 3\nn 4 0 4\nn 5 1 0\nn 6 1 1\nn 7 1 2\nn 8 1 3\nn 9 1 4\ne 0 5\ne 1 5\ne 3 5\ne 0 6\ne 1 6\ne 0 7\ne 3 7\ne 4 7\ne 2 8\ne 3 8\ne 4 8\ne 0 9\n",
-		"description": " A small two-layer example"
-	},
-	{
-		"name": "ex_20.sgf",
-		"content": "c A small 4 layer example\nt ex_20 20 36 4\nn 0 0 1\nn 1 0 0\nn 2 0 2\nn 3 0 3\nn 4 0 4\nn 5 1 1\nn 6 1 0\nn 7 1 4\nn 8 1 3\nn 9 1 2\nn 10 2 1\nn 11 2 4\nn 12 2 2\nn 13 2 0\nn 14 2 3\nn 15 3 1\nn 16 3 3\nn 17 3 0\nn 18 3 2\nn 19 3 4\ne 0 5\ne 1 5\ne 3 5\ne 0 6\ne 1 6\ne 0 7\ne 3 7\ne 4 7\ne 2 8\ne 3 8\ne 4 8\ne 0 9\ne 6 10\ne 8 10\ne 7 11\ne 8 11\ne 5 12\ne 9 12\ne 5 13\ne 5 14\ne 8 14\ne 9 14\ne 11 15\ne 12 15\ne 13 15\ne 14 15\ne 10 16\ne 11 16\ne 14 16\ne 13 17\ne 10 18\ne 11 18\ne 12 18\ne 14 18\ne 11 19\ne 12 19\n",
-		"description": " A small 4 layer example"
-	},
-	{
-		"name": "north42.32.sgf",
-		"content": "c One of hundreds of benchmark graphs used for comparing crossing minimization heuristics \nt north42.32_GKNV 42 64 6\nn 0 0 0\nn 1 0 1\nn 2 0 2\nn 3 1 0\nn 4 1 1\nn 5 1 2\nn 6 1 3\nn 7 1 4\nn 8 1 5\nn 9 1 6\nn 10 1 7\nn 11 1 8\nn 12 1 9\nn 13 1 10\nn 14 1 11\nn 15 2 0\nn 16 2 1\nn 17 2 2\nn 18 2 3\nn 19 2 4\nn 20 2 5\nn 21 2 6\nn 22 3 0\nn 23 3 1\nn 24 3 2\nn 25 3 3\nn 26 3 4\nn 27 3 5\nn 28 3 6\nn 29 3 7\nn 30 4 0\nn 31 4 1\nn 32 4 2\nn 33 4 3\nn 34 4 4\nn 35 4 5\nn 36 4 6\nn 37 4 7\nn 38 5 0\nn 39 5 1\nn 40 5 2\nn 41 5 3\ne 32 39\ne 26 30\ne 8 20\ne 5 21\ne 21 29\ne 23 37\ne 2 10\ne 1 6\ne 14 20\ne 7 16\ne 16 23\ne 2 5\ne 22 33\ne 2 12\ne 16 26\ne 18 25\ne 20 28\ne 37 40\ne 23 34\ne 27 37\ne 13 15\ne 1 14\ne 36 40\ne 34 38\ne 17 26\ne 25 36\ne 29 30\ne 15 27\ne 4 18\ne 30 39\ne 26 31\ne 15 22\ne 21 28\ne 0 4\ne 6 15\ne 12 19\ne 9 16\ne 17 24\ne 17 23\ne 25 35\ne 18 24\ne 20 29\ne 3 18\ne 1 8\ne 33 41\ne 29 31\ne 28 36\ne 0 3\ne 10 19\ne 1 13\ne 35 38\ne 31 41\ne 28 35\ne 0 7\ne 22 32\ne 19 22\ne 0 9\ne 19 27\ne 2 11\ne 17 25\ne 24 32\ne 27 34\ne 24 33\ne 11 21\n",
-		"description": " One of hundreds of benchmark graphs used for comparing crossing minimization heuristics"
-	},
-	{
-		"name": "n42-t48v150.sgf",
-		"content": "c A version of north42.32 with minimum total non-verticality,\nc i.e., edges deviate as little as possible from being vertical\nt  north42.32-total_48_vertical 42 64 6\nn  0 0 9\nn  1 0 2\nn  2 0 6\nn  3 1 11\nn  4 1 10\nn  5 1 6\nn  6 1 1\nn  7 1 9\nn  8 1 2\nn  9 1 8\nn  10 1 4\nn  11 1 7\nn  12 1 5\nn  13 1 0\nn  14 1 3\nn  15 2 2\nn  16 2 8\nn  17 2 7\nn  18 2 9\nn  19 2 3\nn  20 2 4\nn  21 2 6\nn  22 3 2\nn  23 3 8\nn  24 3 5\nn  25 3 9\nn  26 3 6\nn  27 3 3\nn  28 3 7\nn  29 3 4\nn  30 4 5\nn  31 4 4\nn  32 4 3\nn  33 4 2\nn  34 4 7\nn  35 4 9\nn  36 4 8\nn  37 4 6\nn  38 5 8\nn  39 5 4\nn  40 5 7\nn  41 5 3\ne  32 39\ne  26 30\ne  8 20\ne  5 21\ne  21 29\ne  23 37\ne  2 10\ne  1 6\ne  14 20\ne  7 16\ne  16 23\ne  2 5\ne  22 33\ne  2 12\ne  16 26\ne  18 25\ne  20 28\ne  37 40\ne  23 34\ne  27 37\ne  13 15\ne  1 14\ne  36 40\ne  34 38\ne  17 26\ne  25 36\ne  29 30\ne  15 27\ne  4 18\ne  30 39\ne  26 31\ne  15 22\ne  21 28\ne  0 4\ne  6 15\ne  12 19\ne  9 16\ne  17 24\ne  17 23\ne  25 35\ne  18 24\ne  20 29\ne  3 18\ne  1 8\ne  33 41\ne  29 31\ne  28 36\ne  0 3\ne  10 19\ne  1 13\ne  35 38\ne  31 41\ne  28 35\ne  0 7\ne  22 32\ne  19 22\ne  0 9\ne  19 27\ne  2 11\ne  17 25\ne  24 32\ne  27 34\ne  24 33\ne  11 21\n",
-		"description": " A version of north42.32 with minimum total non-verticality,\n i.e., edges deviate as little as possible from being vertical"
+		"content": "c A geometric graph with 12 nodes and 22 edges;\nc A useful example for most algorithms.\ng 12 22\nn 1 93 308\nn 2 356 45\nn 3 222 108\nn 4 520 158\nn 5 379 236\nn 6 252 329\nn 7 472 310\nn 8 618 341\nn 9 389 408\nn 10 241 473\nn 11 525 478\nn 12 360 562\ne 1 3 48\ne 2 3 30\ne 1 6 33\ne 1 10 45\ne 3 6 45\ne 3 4 61\ne 4 2 40\ne 4 5 33\ne 4 8 42\ne 5 3 41\ne 5 6 32\ne 5 7 24\ne 6 9 32\ne 7 6 45\ne 8 7 30\ne 9 8 48\ne 8 11 34\ne 9 10 33\ne 9 11 31\ne 10 11 57\ne 11 12 38\ne 12 10 30\n",
+		"description": " A geometric graph with 12 nodes and 22 edges;\n A useful example for most algorithms."
 	}
 ]

@@ -54,10 +54,10 @@ function openGraphEditor() {
  */
 function speakDirectedness(directed) {
     if ( ! directed ) {
-        SpeechInterface.interruptAndSpeak("Edges are now undirected");
+        SpeechInterface.interruptAndSpeak("Edges are now undirected. Reload a running algorithm for this to take effect.");
     }
     else {
-        SpeechInterface.interruptAndSpeak("Graph is now directed. All edges point from  source to target.");
+        SpeechInterface.interruptAndSpeak("Graph is now directed. All edges point from  source to target. Reload a running algorithm for this to take effect.");
     }
 }
 

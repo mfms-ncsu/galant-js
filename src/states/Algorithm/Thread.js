@@ -855,7 +855,7 @@ function promptFrom(message, list, error) {
     // no point - see below
     let resultChosen = false;
     while ( ! list.includes(promptResult) ) {
-        promptResult = prompt(message, `'${String(promptResult)}' ${error}, type '?' to pick a random item, '!' for first or '$' for last item.  Otherwise, pick a value from  ${list}`);
+        promptResult = prompt(message, `'${String(promptResult)}' entered. ${error}, type '?' to pick a random item, '!' for first or '$' for last item.  Otherwise, pick a value from  ${list}`);
         if ( promptResult === '?' ) {
             const randomIndex = Math.floor(Math.random() * list.length);
             promptResult = list[randomIndex];
@@ -921,8 +921,7 @@ function promptNodeFrom(message, nodes) {
     }
     const nodeId = promptFrom(
         message,
-        nodes,
-        "Node must be from {" + nodes.join(",") + "}"
+        nodes
     );
     postMessage({ action: "gskNodeSelected", nodeId });
     return nodeId;
@@ -949,7 +948,7 @@ function promptEdge(message) {
         edges = edges.concat([...reversedEdges.keys()]);
     }
 
-    let promptResult = promptFrom(message, edges, "Error: Must enter a valid Edge ID in source,target format. The valid edges are: " + edges.join(" "));
+    let promptResult = promptFrom(message, edges, "Error: Must enter a valid Edge ID in source,target format.");
     return reversedEdges.get(promptResult) || promptResult; // Check if the edge is reversed or not
 }
 
@@ -962,7 +961,7 @@ function promptEdgeFrom(message, edges) {
     if (edges.length === 0) {
         throw new Error("Cannot prompt for a edge when no valid edges exist.");
     }
-    return promptFrom(message, edges, "Edge must be from {" + edges.join(",") + "}");
+    return promptFrom(message, edges);
 }
 
 /*

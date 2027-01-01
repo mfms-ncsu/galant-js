@@ -1,5 +1,7 @@
 /**
- * Depth first search: works for both undirected and directed graphs.
+ * Depth first search: Works for both undirected and directed graphs.
+ * There are many applications of depth first search.
+ * This version finds all cycles in a graph.
  */
 
 // time at which each node is discovered
@@ -10,11 +12,11 @@ let finishTimes = {};
 let time = 1;
 
 description(
-    "Depthfirst search explores a graph, traversing each path as far as possible without repetition.\n"
+    "Depth-first search explores a graph, traversing each path as far as possible without repetition.\n"
     + "When a dead end is reached, depth-first search backtracks until it finds an alternate path.\n"
     + "Time stamps for the start and end of each node visit are indicated in node labels\n"
     + " and are used to determine the type of each edge.\n"
-    + "Depthfirst search has many applications: the simplest of these is finding cycles in a graph.\n"
+    + "Depth-first search has many applications: the simplest of these is finding cycles in a graph.\n"
     + "If the graph is directed, the cycle must follow edge directions."
     + "\nTo change from undirected to directed or vice versa, hit 'd' and reload the algorithm."
 )

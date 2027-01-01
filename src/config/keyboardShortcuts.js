@@ -14,15 +14,15 @@ const keyboardShortcuts = {
     helpPreviousSection: { key: "ArrowUp", mode: "help", repeat: true },
     helpNextSection: { key: "ArrowDown", mode: "help", repeat: true },
     helpRepeatSection: { key: " ", mode: "help" },
-    helpIncreaseSpeechSpeed: { key: "+", shift: true, mode: "help", repeat: true },
-    helpDecreaseSpeechSpeed: { key: "-", shift: true, mode: "help", repeat: true },
+    helpIncreaseSpeechSpeed: { key: "+", mode: "help", repeat: true },
+    helpDecreaseSpeechSpeed: { key: "-", mode: "help", repeat: true },
     openNodeSettings: { key: "n" },
     openEdgeSettings: { key: "e" },
     openLayoutSettings: null,
     openPreferences: { key: "p" },
     toggleSpeech: { key: "v" },
     toggleGskMode: { key: "g", shift: true },
-    increaseSpeechSpeed: { key: "+", shift: true, repeat: true },
+    increaseSpeechSpeed: { key: "+", repeat: true },
     decreaseSpeechSpeed: { key: "-", repeat: true },
     // circumvent popovers
     toggleDirected: { key: "d" },
@@ -57,7 +57,7 @@ const keyboardShortcuts = {
     finishNodeEdit: { key: "Enter", allowInInput: true },
     finishEdgeEdit: { key: "Enter", allowInInput: true },
     renameTab: { key: "Enter", allowInInput: true },
-    selectTab: [{ key: "Enter" }, { key: " " }],
+    // selectTab: [{ key: "Enter" }, { key: " " }],
 
     // Add GSK actions here with mode: "gsk".
     gskNextConnection: {
@@ -180,19 +180,24 @@ export function matchesShortcut(event, shortcut) {
  * Keeps labels in sync with shortcut settings.
  */
 export function shortcutLabel(shortcut) {
-    if (Array.isArray(shortcut)) {
+    console.log("-> shortcutLabel", shortcut)
+    if ( Array.isArray(shortcut) ) {
+        console.log("<- shortcutLabel", shortcut.map(shortcutLabel).join(" / "))        
         return shortcut.map(shortcutLabel).join(" / ");
     }
-    if (!shortcut) {
+    if ( ! shortcut ) {
         return "";
     }
     const modifiers = [shortcut.ctrl && "Ctrl", shortcut.shift && "Shift", shortcut.alt && "Alt", shortcut.meta && "Meta"].filter(Boolean);
     let key = shortcut.key;
-    if (key === " ") {
+    if ( key === " " ) {
         key = "Space";
-    } else if (modifiers.length) {
+    } else if ( key === "-" ) {
+        key = "minus -"
+    } else if ( modifiers.length ) {
         key = key.toUpperCase();
     }
+    console.log("<- shortcutLabel", [...modifiers, key].join("+"))
     return [...modifiers, key].join("+");
 }
 

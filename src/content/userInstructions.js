@@ -47,6 +47,15 @@ export const helpSections = [
         ],
     },
     {
+        id: "queries",
+        title: "Query popups",
+        paragraphs: [
+            "Some algorithms ask for typed user input via a query popup.",
+            "If the response is not admissible, the algorithm will give guidance and try again.",
+            "When there"
+        ],
+    },
+    {
         id: "shortcuts-main",
         title: "Keyboard shortcuts in main window",
         paragraphs: [

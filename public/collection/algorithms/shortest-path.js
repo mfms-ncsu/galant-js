@@ -78,7 +78,6 @@ function distance(node1, node2) {
 }
 
 step(() => {
-    setDirected(false);
     clearNodeMarks();
     hideAllNodeWeights();
     clearNodeColors();
@@ -98,12 +97,12 @@ step(() => {
     }
 })
 
-const start = promptNode("Enter starting node:", " is an invalid node");
+const start = promptNode("Enter starting node:", "This is an invalid node");
 step(() => {
     speak(`Start node is ${start}`)
     color(start, START_COLOR)
 })
-const destination = promptNode("Enter destination node:", " is an invalid node");
+const destination = promptNode("Enter destination node:", "This is an invalid node");
 step(() => {
     speak(`destination is ${destination}`)
     color(destination, END_COLOR)

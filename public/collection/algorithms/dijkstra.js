@@ -90,7 +90,7 @@ step(() => {
     }
 })
 
-let start_node = promptNode("Enter starting node:", " is not a valid node");
+let start_node = promptNode("Enter starting node:", "This is not a valid node");
 step(() => {
     setWeight(start_node, 0)
     showWeight(start_node)

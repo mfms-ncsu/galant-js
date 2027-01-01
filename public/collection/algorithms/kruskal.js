@@ -1,5 +1,6 @@
 /**
  * An animation of Kruskal's greedy minimum spanning tree algorithm.
+ * Finds a minimum cost network that connects all nodes of a graph.
  */
 
 let parent = {}     // parent pointers for disjoint set structure
