@@ -108,10 +108,6 @@ export default function HelpPopover() {
                 event.stopPropagation();
                 selectSection(activeIndex + 1);
             } else if (matchesShortcut(event, shortcuts.helpRepeatSection)) {
-                // Let Space activate the focused control. - causes space to exit
-                // if (event.target.closest('button, a, [role="button"], [role="switch"]')) {
-                //     return;
-                // }
                 event.preventDefault();
                 event.stopPropagation();
                 if (SpeechInterface.speechIsOn()) {

@@ -114,12 +114,20 @@ export default function ExamplesButton({ examples, addNew }) {
                 event.preventDefault();
                 event.stopPropagation();
                 selectSection(activeIndex + 1);
+            // Nice try but does not work
+            // } else if (matchesShortcut(event, shortcuts.helpRepeatSection)) {
+            //     event.preventDefault();
+            //     event.stopPropagation();
+            //     if (SpeechInterface.speechIsOn()) {
+            //         SpeechInterface.interruptAndSpeak(speakExample(activeIndex));
+            //     }
             } else if (matchesShortcut(event, shortcuts.examplesSelect)) {
                 event.preventDefault();
                 event.stopPropagation();
                 loadExample(examples[activeIndex]);
                 announce(`${examples[activeIndex].name} loaded into editor`);
             } else if (matchesShortcut(event, shortcuts.examplesClose)) {
+                announce("Examples menu closed")
                 event.preventDefault();
                 event.stopPropagation();
                 setIsOpen(false);
@@ -141,8 +149,8 @@ export default function ExamplesButton({ examples, addNew }) {
 
                 <div className="fixed inset-0 flex items-center justify-center overflow-y-auto p-4">
                     <Dialog.Panel
-                        data-focus-introduction="Welcome to Examples. Use up and down arrows to move between examples. Press Enter to select."
-                        data-focus-summary={`Welcome to Examples. Use up and down arrows to move between examples. Press Enter to select. ${speakExample(examples, 0)}`}
+                        data-focus-introduction="Examples. Use up and down arrows to move between examples. Press Enter to select an example, escape or space to exit without selecting."
+                        data-focus-summary={`Examples. Use up and down arrows to move between examples. Press Enter to select, escape or space to exit without selecting. ${speakExample(examples, 0)}`}
                         className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-2xl bg-white shadow-xl dark:bg-gray-900 dark:text-gray-100"
                     >
                         <div className="flex items-center justify-between border-b px-6 py-4">
@@ -151,7 +159,7 @@ export default function ExamplesButton({ examples, addNew }) {
                                     Examples
                                 </Dialog.Title>
                                 <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                                    Up and down arrows move between examples. Enter selects the current example.
+                                    Use Up and down arrows to move between examples. Enter selects the current example. Escape or space exits without selecting.
                                 </p>
                             </div>
                             <button

@@ -24,7 +24,7 @@ export const helpSections = [
         title: "Load a graph or algorithm",
         items: [
             "From the main window, press 'g' for the graph editor or 'a' (ae) for the algorithm editor. In an editor, Ctrl+Shift+E gives a list of examples.",
-            "Within this list, use up/down arrows to choose an example and return/enter to open it in the editor. Escape will close the examples without making a choice.",
+            "Within this list, use up/down arrows to choose an example and return/enter to open it in the editor. Escape or space bar will close the examples without making a choice.",
             "Press Ctrl+Shift+L to load the chosen graph or algorithm.",
         ],
     },
@@ -52,7 +52,7 @@ export const helpSections = [
         paragraphs: [
             "Some algorithms ask for typed user input via a query popup.",
             "If the response is not admissible, the algorithm will give guidance and try again.",
-            "When there"
+            "When there is a list of options, a user can type '?' for a random option, '!' for the first and '$' for the last option in the list. This is useful in cases where, for example, nodes are names of cities that are easy to misspell."
         ],
     },
     {

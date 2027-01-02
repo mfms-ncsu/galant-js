@@ -49,7 +49,7 @@ const keyboardShortcuts = {
     examplesPreviousSection: { key: "ArrowUp", mode: "examples", repeat: true },
     examplesNextSection: { key: "ArrowDown", mode: "examples", repeat: true },
     examplesSelect: { key: "Enter", mode: "examples", allowInInput: true },
-    examplesClose: { key: "Escape", mode: "examples" },
+    examplesClose: [{ key: "Escape", mode: "examples" }, { key: " ", mode: "examples" }],
 
     // These shortcuts apply to the focused control.
     submitPrompt: [{ key: "Enter", allowInInput: true }, { key: "ArrowRight", allowInInput: true }],
